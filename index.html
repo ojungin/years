@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 콘텐츠운영팀 연간 결산 및 2027 기획운영팀 계획 보고서</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style id="app-custom-style">
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    html { scroll-behavior: smooth; font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animated progress bar fill */
+    .anim-bar {
+      width: 0%;
+      transition: width 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle hover elevation */
+    .card-hover {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Active nav link */
+    .nav-link.active {
+      color: #1d4ed8;
+      background-color: #eff6ff;
+      font-weight: 700;
+    }
+
+    /* Pulse indicator */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.15); }
+    }
+    .pulse-dot { animation: softPulse 2s infinite; }
+
+    /* Accordion transition */
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .acc-body.open {
+      max-height: 500px;
+    }
+
+
+    /* Roadmap vertical spine & milestone nodes */
+    .roadmap-timeline {
+      position: relative;
+    }
+    @media (min-width: 1024px) {
+      .roadmap-timeline {
+        padding-left: 3.25rem;
+      }
+      .roadmap-timeline::before {
+        content: '';
+        position: absolute;
+        left: 1.1rem;
+        top: 1.25rem;
+        bottom: 2rem;
+        width: 3px;
+        background: linear-gradient(180deg, #2563eb 0%, #4f46e5 38%, #059669 72%, #7c3aed 100%);
+        border-radius: 999px;
+        opacity: 0.35;
+      }
+      .stage-node {
+        position: absolute;
+        left: -3.25rem;
+        top: 0.15rem;
+        width: 2.35rem;
+        height: 2.35rem;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.75rem;
+        color: #ffffff;
+        box-shadow: 0 0 0 6px #f8fafc, 0 8px 18px -4px rgba(37, 99, 235, 0.35);
+        z-index: 10;
+      }
+    }
+    @media (max-width: 1023px) {
+      .stage-node { display: none; }
+    }
+    .roadmap-connector {
+      background: linear-gradient(90deg, rgba(59,130,246,0.5), rgba(16,185,129,0.5), rgba(139,92,246,0.5));
+    }
+
+    /* Storyboard mode & Inline Editing */
+    body.storyboard-mode .sb-scene { display: none; }
+    body.storyboard-mode .sb-scene.sb-active { display: block; animation: sceneFadeIn 0.35s ease; }
+    body.storyboard-mode .sb-scene.sb-active .reveal { opacity: 1 !important; transform: none !important; }
+    @keyframes sceneFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .filmstrip-btn.active {
+      background: linear-gradient(135deg, #1d4ed8, #4338ca);
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.38);
+    }
+    .filmstrip-btn.active .fs-num {
+      background: rgba(255,255,255,0.22);
+      color: #ffffff;
+    }
+    body.edit-mode [data-editable="true"] {
+      outline: 1.5px dashed rgba(59, 130, 246, 0.55);
+      outline-offset: 2px;
+      border-radius: 6px;
+      cursor: text;
+      transition: background-color 0.2s, outline-color 0.2s;
+    }
+    body.edit-mode [data-editable="true"]:hover {
+      background-color: rgba(239, 246, 255, 0.45);
+      outline-color: #2563eb;
+    }
+    body.edit-mode [data-editable="true"]:focus {
+      outline: 2px solid #2563eb;
+      background-color: rgba(239, 246, 255, 0.75);
+    }
+    body.edit-mode .hero-dark [data-editable="true"]:hover,
+    body.edit-mode .hero-dark [data-editable="true"]:focus {
+      background-color: rgba(255, 255, 255, 0.14);
+      outline-color: #93c5fd;
+    }
+    .sb-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sb-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header, .no-print, #sb-filmstrip-bar, #sb-bottom-nav { display: none !important; }
+      body.storyboard-mode .sb-scene { display: block !important; page-break-after: always; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="storyboard-mode antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Sticky Storyboard Toolbar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-800 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i data-lucide="clapperboard" class="w-5 h-5"></i>
+          </div>
+          <div class="truncate">
+            <div class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">콘텐츠운영팀 2026 결산 · 2027 스토리보드</div>
+            <div class="text-[11px] text-slate-500 hidden sm:block">편집 가능한 인터랙티브 로드맵 스토리보드 (8 Scenes)</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 no-print">
+          <button id="btn-view-mode" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold transition" title="스토리보드 뷰 / 전체 스크롤 뷰 전환">
+            <i data-lucide="layout-list" class="w-3.5 h-3.5"></i>
+            <span id="view-mode-label" class="hidden sm:inline">전체 스크롤 보기</span>
+          </button>
+
+          <button id="btn-edit-mode" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold transition">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span id="edit-mode-label">편집 모드</span>
+          </button>
+
+          <button id="btn-save-edits" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold transition" title="현재 수정 내용 브라우저 임시 저장">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">저장</span>
+          </button>
+
+          <button id="btn-export-html" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-bold transition shadow-sm" title="수정 내용이 반영된 HTML 파일 다운로드">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden lg:inline">HTML 내보내기</span>
+          </button>
+
+          <button id="btn-replay" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold transition" title="그래프 애니메이션 재생">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span class="hidden xl:inline">액션 재생</span>
+          </button>
+
+          <button id="btn-reset-edits" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="수정 내용 초기화">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Edit Mode Banner -->
+      <div id="edit-mode-banner" class="hidden pb-2.5">
+        <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-900">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-600 pulse-dot"></span>
+            <span><strong>편집 모드 활성화됨:</strong> 점선으로 표시된 제목·본문·수치·Object·발표 메모를 클릭해 직접 수정할 수 있습니다.</span>
+          </div>
+          <span class="text-[11px] text-blue-700 font-semibold">수정 후 상단 [저장] 또는 [HTML 내보내기]를 눌러 보관하세요.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Storyboard Filmstrip Scene Navigator -->
+    <div id="sb-filmstrip-bar" class="border-t border-slate-100 bg-slate-50/90 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2">
+        <button id="btn-prev-scene" type="button" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition shrink-0" aria-label="이전 씬">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <div id="filmstrip-list" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 py-0.5">
+          <button type="button" data-goto-scene="1" class="filmstrip-btn active shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">01</span>표지·로드맵</button>
+          <button type="button" data-goto-scene="2" class="filmstrip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">02</span>분기별 보드</button>
+          <button type="button" data-goto-scene="3" class="filmstrip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">03</span>26년 결과·차트</button>
+          <button type="button" data-goto-scene="4" class="filmstrip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">04</span>달성/미달성 진단</button>
+          <button type="button" data-goto-scene="5" class="filmstrip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">05</span>연간 포인트 81.6억P</button>
+          <button type="button" data-goto-scene="6" class="filmstrip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">06</span>완료(20)·진행(14)</button>
+          <button type="button" data-goto-scene="7" class="filmstrip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">07</span>27년 목표·Object</button>
+          <button type="button" data-goto-scene="8" class="filmstrip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-blue-400 transition"><span class="fs-num px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">08</span>27년 OKR·팀원계획</button>
+        </div>
+        <button id="btn-next-scene" type="button" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition shrink-0" aria-label="다음 씬">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Reset Confirmation Bar (In-Page) -->
+  <div id="reset-confirm-bar" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-2.5 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900">
+      <span class="font-semibold">저장된 모든 수정 내용과 발표 메모를 초기 원본으로 되돌리시겠습니까?</span>
+      <div class="flex items-center gap-2">
+        <button id="btn-confirm-reset" type="button" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700 transition">초기화 실행</button>
+        <button id="btn-cancel-reset" type="button" class="px-3 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 font-bold hover:bg-rose-100 transition">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Storyboard Container -->
+  <main id="storyboard-main">
+    <div class="sb-scene hero-dark" data-scene="1" id="scene-1">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 01</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-1">표지 · 2026 핵심 실적 & 5단계 성장 로드맵</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Overview</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 1 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body">
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white">
+    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 20% 20%, #3b82f6 0%, transparent 45%), radial-gradient(circle at 80% 75%, #10b981 0%, transparent 45%);"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-blue-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          기준일: 2026-12-06 (12월 1주차 주간보고 마감 기준)
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/25 text-xs font-medium text-blue-100">
+          데이터 출처: 2026 닥터빌사업부 주간보고 · 27년 목표 수립
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+        2026 콘텐츠운영팀 연간 결산<br class="hidden sm:block" />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-sky-200 to-emerald-300">&amp; 2027 기획운영팀 실행 계획</span>
+      </h1>
+      <p class="mt-4 max-w-3xl text-sm sm:text-base text-slate-300 leading-relaxed">
+        2026년 1월부터 12월 1주차까지의 주간보고 전체 데이터를 집계하여 완료·진행 과제를 전수 분류하고,
+        닥터빌·팜빌 핵심 KPI 달성 여부를 원인·대책 중심으로 진단한 뒤 2027년 기획운영팀 OKR과 실행 로드맵을 통합 정리했습니다.
+      </p>
+
+      <!-- Quick Hero Highlights -->
+      <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+          <div class="flex items-center justify-between text-xs text-blue-200 font-medium">
+            <span>닥터빌 전체 회원</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 font-bold">목표 달성</span>
+          </div>
+          <div class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <span class="count-up" data-target="65738">0</span><span class="text-base font-semibold text-blue-200 ml-0.5">명</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-300">목표 6만 대비 <strong class="text-emerald-300">109.6%</strong> (연초 대비 +79.7%)</div>
+        </div>
+
+        <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+          <div class="flex items-center justify-between text-xs text-blue-200 font-medium">
+            <span>닥터빌 MAU / DAU</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 font-bold">미달성</span>
+          </div>
+          <div class="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight">
+            <span class="count-up" data-target="10991">0</span> <span class="text-slate-400 font-normal">/</span> <span class="count-up" data-target="8454">0</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-300">목표 3만/2만 대비 <strong class="text-amber-300">36.6% / 42.3%</strong></div>
+        </div>
+
+        <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+          <div class="flex items-center justify-between text-xs text-emerald-200 font-medium">
+            <span>팜빌 전체 회원</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 font-bold">미달성</span>
+          </div>
+          <div class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <span class="count-up" data-target="13907">0</span><span class="text-base font-semibold text-emerald-200 ml-0.5">명</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-300">목표 2만 대비 <strong class="text-amber-300">69.5%</strong> (연초 대비 +29.6%)</div>
+        </div>
+
+        <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+          <div class="flex items-center justify-between text-xs text-emerald-200 font-medium">
+            <span>팜빌 MAU / DAU</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 font-bold">미달성</span>
+          </div>
+          <div class="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight">
+            <span class="count-up" data-target="1273">0</span> <span class="text-slate-400 font-normal">/</span> <span class="count-up" data-target="167">0</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-300">MAU 목표 1만 대비 <strong class="text-rose-300">12.7%</strong> (YTD 6,703)</div>
+        </div>
+      </div>
+
+      <!-- 5-Phase Interactive Roadmap Stepper -->
+      <div class="mt-8 pt-6 border-t border-white/15">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-200 flex items-center gap-1.5">
+            <i data-lucide="map" class="w-4 h-4"></i> 2026 → 2027 성장 로드맵 5단계 (클릭하여 이동)
+          </span>
+          <span class="text-[11px] text-slate-300 hidden sm:inline">2026 기반 구축 · 플랫폼 통합 · 81.6억P 투명 관리 → 2027 리텐션·앱 도약</span>
+        </div>
+        <div class="relative">
+          <div class="hidden lg:block absolute left-8 right-8 top-5 h-0.5 roadmap-connector pointer-events-none"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <a href="#sec-roadmap-board" class="group relative rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 p-3 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-full bg-blue-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">P1</span>
+                <span class="text-[11px] font-bold text-blue-200">2026 상반기</span>
+              </div>
+              <div class="text-xs font-bold text-white">기반 구축 · 4만 돌파</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 line-clamp-1">4만 이벤트 · 제로샵 배너 · 웨비나</div>
+            </a>
+            <a href="#sec-summary" class="group relative rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 p-3 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-full bg-indigo-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">P2</span>
+                <span class="text-[11px] font-bold text-indigo-200">2026 하반기</span>
+              </div>
+              <div class="text-xs font-bold text-white">통합 6만 달성 · AX</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 line-clamp-1">10/27 통합 +2.2만 · 8대 AX 배포</div>
+            </a>
+            <a href="#sec-points26" class="group relative rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 p-3 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-full bg-sky-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">P3</span>
+                <span class="text-[11px] font-bold text-sky-200">2026 결산</span>
+              </div>
+              <div class="text-xs font-bold text-white">81.6억P 결산 · 진단</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 line-clamp-1">투명 정산 · 사용률 86.6% · 14건 이월</div>
+            </a>
+            <a href="#sec-goals27" class="group relative rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 p-3 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">P4</span>
+                <span class="text-[11px] font-bold text-emerald-200">2027 상반기</span>
+              </div>
+              <div class="text-xs font-bold text-white">리텐션 · 신규 런칭</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 line-clamp-1">출석설문 · 학회도서관 · 채용 · 앱</div>
+            </a>
+            <a href="#sec-plan27" class="group relative rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 p-3 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-full bg-violet-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">P5</span>
+                <span class="text-[11px] font-bold text-violet-200">2027 하반기</span>
+              </div>
+              <div class="text-xs font-bold text-white">7만 · 2만 · DAU 도약</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 line-clamp-1">닥터빌 MAU 3만 · 팜빌 DAU 3,000</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-1" spellcheck="false">경영진 보고 오프닝 씬: 닥터빌 6만 회원 초과 달성(65,738명)과 2026→2027 5단계 성장 흐름을 한눈에 공유합니다. (이 메모는 직접 클릭해 수정할 수 있습니다.)</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-scene" data-scene="2" id="scene-2">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 02</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-2">2026 → 2027 분기별 통합 로드맵 보드</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Master Timeline</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 2 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ========================================================= -->
+    <!-- MASTER ROADMAP BOARD: 2026 H1 ~ 2027 Q4 타임라인 매트릭스    -->
+    <!-- ========================================================= -->
+    <section id="sec-roadmap-board" class="scroll-mt-20 space-y-5">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">MASTER TIMELINE</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">2026 → 2027 분기별 통합 로드맵 보드</h2>
+          <p class="mt-1 text-sm text-slate-600">완료된 2026년 마일스톤부터 2027년 Q1~Q4 핵심 런칭·목표 달성까지의 전체 실행 흐름</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-slate-400 font-semibold mr-1">플랫폼 필터:</span>
+          <button type="button" data-rm-filter="all" class="rm-filter-btn px-3 py-1.5 rounded-full bg-slate-900 text-white font-semibold transition">전체</button>
+          <button type="button" data-rm-filter="닥터빌" class="rm-filter-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">닥터빌</button>
+          <button type="button" data-rm-filter="팜빌" class="rm-filter-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">팜빌</button>
+          <button type="button" data-rm-filter="공통·AX" class="rm-filter-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">공통·AX</button>
+        </div>
+      </div>
+
+      <div id="roadmap-board-grid" class="reveal grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-2" spellcheck="false">2026 H1 기반 구축부터 2027 H2 목표 달성까지 분기별 마일스톤을 플랫폼 필터로 설명합니다.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-scene" data-scene="3" id="scene-3">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 03</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-3">2026년 결과 요약 (스코어보드 · 연간/주간 추이 그래프)</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">KPI & Charts</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 3 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ========================================================= -->
+    <!-- SECTION 1: 26년 결과 요약                                   -->
+    <!-- ========================================================= -->
+    <section id="sec-summary" class="scroll-mt-20 space-y-6">
+      <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">ROADMAP STAGE 01 · 2026 결과 요약</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">2026년 결과 요약</h2>
+          <p class="mt-1 text-sm text-slate-600">닥터빌·팜빌 핵심 지표의 목표 대비 달성 현황과 연간·최근 8주 성장 추이</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm">
+          <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+          <span>집계 기간: 2026-01-01 ~ 2026-12-06</span>
+        </div>
+      </div>
+
+      <!-- KPI Achievement Cards + Horizontal Bar Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Animated Goal Achievement Bars -->
+        <div class="reveal lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="target" class="w-4 h-4 text-blue-600"></i>
+                2026 핵심 목표 달성률 스코어보드
+              </h3>
+              <span class="text-xs font-semibold text-slate-500">5개 중 1개 달성</span>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Dr.Ville Members -->
+              <div>
+                <div class="flex justify-between items-center text-sm mb-1">
+                  <span class="font-semibold text-slate-800">닥터빌 전체 회원 <span class="text-xs font-normal text-slate-500">(목표 60,000)</span></span>
+                  <span class="font-bold text-emerald-600">65,738명 (109.6%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="anim-bar h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" data-width="100%"></div>
+                </div>
+              </div>
+
+              <!-- Dr.Ville DAU -->
+              <div>
+                <div class="flex justify-between items-center text-sm mb-1">
+                  <span class="font-semibold text-slate-800">닥터빌 DAU <span class="text-xs font-normal text-slate-500">(목표 20,000)</span></span>
+                  <span class="font-bold text-amber-600">8,454명 (42.3%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="anim-bar h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full" data-width="42.3%"></div>
+                </div>
+              </div>
+
+              <!-- Dr.Ville MAU -->
+              <div>
+                <div class="flex justify-between items-center text-sm mb-1">
+                  <span class="font-semibold text-slate-800">닥터빌 MAU <span class="text-xs font-normal text-slate-500">(목표 30,000)</span></span>
+                  <span class="font-bold text-amber-600">10,991명 (36.6%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="anim-bar h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full" data-width="36.6%"></div>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">* 연초 누적 YTD MAU 기준 17,993명 (목표 대비 60.0%)</div>
+              </div>
+
+              <div class="border-t border-slate-100 pt-3"></div>
+
+              <!-- PharmVille Members -->
+              <div>
+                <div class="flex justify-between items-center text-sm mb-1">
+                  <span class="font-semibold text-slate-800">팜빌 전체 회원 <span class="text-xs font-normal text-slate-500">(목표 20,000)</span></span>
+                  <span class="font-bold text-blue-600">13,907명 (69.5%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="anim-bar h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full" data-width="69.5%"></div>
+                </div>
+              </div>
+
+              <!-- PharmVille MAU -->
+              <div>
+                <div class="flex justify-between items-center text-sm mb-1">
+                  <span class="font-semibold text-slate-800">팜빌 MAU <span class="text-xs font-normal text-slate-500">(목표 10,000)</span></span>
+                  <span class="font-bold text-rose-600">1,273명 (12.7%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="anim-bar h-full bg-gradient-to-r from-rose-500 to-pink-500 rounded-full" data-width="12.7%"></div>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">* 연초 누적 YTD MAU 6,703명 / DAU 167명 / 월평균 방문 3.2~3.5일</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-50 p-2.5">
+              <div class="text-[11px] text-slate-500">비학술 웨비나</div>
+              <div class="text-base font-extrabold text-slate-900">39<span class="text-xs font-medium text-slate-500">/40건</span></div>
+              <div class="text-[10px] text-emerald-600 font-semibold">기획·편성 41건</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-2.5">
+              <div class="text-[11px] text-slate-500">완료·배포 과제</div>
+              <div class="text-base font-extrabold text-blue-700">20<span class="text-xs font-medium text-slate-500">건</span></div>
+              <div class="text-[10px] text-slate-500">AX·플랫폼·콘텐츠</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-2.5">
+              <div class="text-[11px] text-slate-500">진행·보류 과제</div>
+              <div class="text-base font-extrabold text-amber-600">14<span class="text-xs font-medium text-slate-500">건</span></div>
+              <div class="text-[10px] text-slate-500">루틴 제외 · 보류 1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Chart 1 - Annual Member Growth Trend (Interactive Toggle) -->
+        <div class="reveal lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-4 h-4 text-blue-600"></i>
+                2026년 연간 누적 회원수 성장 추이
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5" id="member-chart-subtitle">닥터빌: 10/27 컨퍼런스빌 통합 배포(+22,008명)로 6만 목표 초과 달성</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              <button type="button" data-member-tab="drville" class="member-tab-btn px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">닥터빌</button>
+              <button type="button" data-member-tab="pharmville" class="member-tab-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">팜빌</button>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartMemberTrend"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Second Row of Charts: Recent 8-Week MAU/DAU & Achievement Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 2: Recent 8 Weeks MAU & DAU Trend -->
+        <div class="reveal lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-indigo-600"></i>
+                최근 8주 MAU · DAU 주간 추이 (10/12 ~ 11/30)
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5" id="active-chart-subtitle">닥터빌 MAU 8주 연속 우상향 (+8.0%), DAU 7,793 → 8,454 (+8.5%)</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              <button type="button" data-active-tab="drville" class="active-tab-btn px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition">닥터빌</button>
+              <button type="button" data-active-tab="pharmville" class="active-tab-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">팜빌</button>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartActiveTrend"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Goal Achievement Rate Visual Comparison -->
+        <div class="reveal lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="gauge" class="w-4 h-4 text-emerald-600"></i>
+              2026 지표별 목표 달성률 비교 (%)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">100% 기준선 대비 각 지표별 달성 수준</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartAchievement"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-3" spellcheck="false">닥터빌·팜빌 목표 달성률과 10/27 통합 배포 전후 회원수 급증, 최근 8주 MAU·DAU 추이를 차트로 강조합니다.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-scene" data-scene="4" id="scene-4">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 04</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-4">목표 달성/미달성 심층 진단 & 26년 성과 vs 미흡한 점</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Review & Gap</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 4 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ========================================================= -->
+    <!-- SECTION 3: 26년 콘텐츠운영팀 성과, 미흡한 점 및 업무 정리     -->
+    <!-- ========================================================= -->
+    <section id="sec-review26" class="scroll-mt-20 space-y-10">
+      <div class="reveal">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">SCENE 04 · 목표 달성/미달성 심층 진단</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">닥터빌·팜빌 핵심 목표 진단 &amp; 2026 성과·미흡한 점</h2>
+        <p class="mt-1 text-sm text-slate-600">닥터빌 6만 달성 분석, MAU/DAU·팜빌 미달성 원인·해결방안 및 팀 강점·개선점 종합</p>
+      </div>
+
+      <!-- 3-1. 목표 달성 vs 미달성 심층 분석 -->
+      <div class="space-y-4">
+        <div class="reveal flex items-center gap-2">
+          <div class="w-1.5 h-6 rounded-full bg-blue-600"></div>
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900">3-1. 닥터빌 · 팜빌 핵심 목표 달성/미달성 심층 분석</h3>
+        </div>
+
+        <!-- ACHIEVED CARD (Dr.Ville 60k) -->
+        <div class="reveal rounded-2xl bg-white border-2 border-emerald-200 shadow-sm overflow-hidden">
+          <div class="bg-emerald-50/90 px-6 py-4 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-600 text-white">
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <span class="text-xs font-bold text-emerald-700 uppercase">달성 항목 (Achieved)</span>
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900">닥터빌 전체 회원수 6만 목표 → 65,738명 달성 (109.6%)</h4>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">목표 대비 +5,738명 초과</span>
+          </div>
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <div class="text-xs font-bold text-emerald-700 mb-1.5 flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 언제 달성했는가</div>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                <strong>2026년 10월 27일</strong> 달성. 4월 2주 4만 회원 돌파(40,156명) 이후 완만히 성장하다 10/26~11/01 주차에 43,299명 → <strong>65,307명</strong>으로 단숨에 6만 고지를 넘어섬.
+              </p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <div class="text-xs font-bold text-emerald-700 mb-1.5 flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5"></i> 어떻게 달성했는가</div>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                <strong>닥터빌-컨퍼런스빌 통합회원 전환 배포(10/27)</strong>로 1주일 만에 +22,008명(+50.8%) 유입. 연중 4만 댓글 이벤트(2,482명), 추천인·웰컴 릴레이, 대전협 이벤트, 비학술 웨비나 유입이 기반을 형성.
+              </p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <div class="text-xs font-bold text-emerald-700 mb-1.5 flex items-center gap-1.5"><i data-lucide="award" class="w-3.5 h-3.5"></i> 어떤 성과를 이루었는가</div>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                연초 36,590명 대비 <strong>+29,148명(+79.7%)</strong> 순증. 12/06 기준 65,738명 확보 및 11/12 통합회원 마이페이지 의료인인증 배포·12/1 해피톡 고객센터 이관까지 통합 인프라 구축 완료.
+              </p>
+            </div>
+            <div class="rounded-xl bg-blue-50/70 p-4 border border-blue-100">
+              <div class="text-xs font-bold text-blue-700 mb-1.5 flex items-center gap-1.5"><i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i> 이제 뭘 해야 하는가</div>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                ① 통합 유입 회원(~2.2만명)의 <strong>실질 활성 회원 전환(온보딩)</strong> 및 진료과 미입력자 DB 정비<br/>
+                ② 27년 7만 달성을 위한 <strong>학회 도서관·채용 서비스</strong> 상반기 런칭 및 SEO/GEO/AEO 최적화.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- UNACHIEVED CARDS (Dr.Ville MAU/DAU & PharmVille Members/MAU) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Dr.Ville MAU & DAU -->
+          <div class="reveal rounded-2xl bg-white border border-amber-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="bg-amber-50/90 px-6 py-4 border-b border-amber-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500 text-white">
+                  <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <span class="text-xs font-bold text-amber-700 uppercase">미달성 항목 · 닥터빌</span>
+                  <h4 class="text-base font-extrabold text-slate-900">닥터빌 MAU 3만 · DAU 2만 목표</h4>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">36.6% / 42.3%</span>
+            </div>
+            <div class="p-6 space-y-4 flex-1">
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                  <div class="text-xs text-slate-500">MAU (목표 30,000)</div>
+                  <div class="text-xl font-extrabold text-slate-900">10,991명</div>
+                  <div class="text-[11px] text-slate-500">YTD 누적 17,993명</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                  <div class="text-xs text-slate-500">DAU (목표 20,000)</div>
+                  <div class="text-xl font-extrabold text-slate-900">8,454명</div>
+                  <div class="text-[11px] text-emerald-600">5월 6,760 대비 +25%↑</div>
+                </div>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-rose-700 uppercase mb-1.5">왜 달성하지 못했는가 (핵심 원인)</h5>
+                <ul class="space-y-1.5 text-sm text-slate-700 list-disc pl-4">
+                  <li><strong>통합 회원의 활성 전환 부재:</strong> 10/27 컨퍼런스빌 통합으로 회원은 +2.2만 급증했으나, 초기 온보딩·재방문 유도 장치 부족으로 전체 회원 대비 MAU 비율이 <strong>16.7%</strong>에 머무름.</li>
+                  <li><strong>이벤트성 트래픽 편중:</strong> 조회수가 라이브세미나·출석·설문에 집중되어 있으며, 매일 접속할 이유를 만드는 연속형 리텐션 콘텐츠와 모바일 앱 습관화 기능이 미비.</li>
+                  <li><strong>포인트 생태계 마찰:</strong> 상반기 기프티콘·네이버페이 전환 일시중단 이슈와 포인트샵(제로샵) API 개편 지연(진행률 55%)으로 리워드 기반 락인 약화.</li>
+                </ul>
+              </div>
+              <div class="rounded-xl bg-indigo-50/70 p-4 border border-indigo-100">
+                <h5 class="text-xs font-bold text-indigo-700 uppercase mb-1.5">어떻게 달성할 수 있는가 (실행 과제)</h5>
+                <ul class="space-y-1 text-sm text-slate-700 list-disc pl-4">
+                  <li>신규/통합 회원 코호트·로그인 대시보드 구축 및 <strong>가입 후 30일 온보딩</strong> 체계화</li>
+                  <li>주제별 <strong>연속 비학술·학술 시리즈</strong> 및 회원 참여형 데일리 미션 정규화</li>
+                  <li>닥터빌 주요 기능 <strong>모바일 앱 전환 데모 MVP</strong> 검증 및 제로샵 API 개편 완료</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- PharmVille Members & MAU -->
+          <div class="reveal rounded-2xl bg-white border border-rose-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="bg-rose-50/90 px-6 py-4 border-b border-rose-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-rose-500 text-white">
+                  <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <span class="text-xs font-bold text-rose-700 uppercase">미달성 항목 · 팜빌</span>
+                  <h4 class="text-base font-extrabold text-slate-900">팜빌 회원 2만 · MAU 1만 목표</h4>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">69.5% / 12.7%</span>
+            </div>
+            <div class="p-6 space-y-4 flex-1">
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                  <div class="text-xs text-slate-500">전체 회원 (목표 20,000)</div>
+                  <div class="text-xl font-extrabold text-slate-900">13,907명</div>
+                  <div class="text-[11px] text-emerald-600">연초 10,731 대비 +29.6%</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                  <div class="text-xs text-slate-500">MAU (목표 10,000)</div>
+                  <div class="text-xl font-extrabold text-slate-900">1,273명</div>
+                  <div class="text-[11px] text-slate-500">YTD 6,703 / DAU 167명</div>
+                </div>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-rose-700 uppercase mb-1.5">왜 달성하지 못했는가 (핵심 원인)</h5>
+                <ul class="space-y-1.5 text-sm text-slate-700 list-disc pl-4">
+                  <li><strong>신규 유입 채널 한계:</strong> 상반기 더샵 유입(TF) 외 외부 파트너스·유튜브 숏폼 등 독립적인 신규 약사 유입 파이프라인 확장이 미흡.</li>
+                  <li><strong>활성화 과제의 연내 미배포:</strong> 10월 팀 통합 이후 본격 착수된 핵심 리텐션 기능(데일리 출석체크 60%, 휴면 복귀 이벤트 30%, 더샵 약국몰 콘텐츠 이관 80%)이 개발·기획 단계로 연내 효과 미반영.</li>
+                  <li><strong>접근성 및 데일리 루틴 부재:</strong> 모바일 웹(MO)은 10/26 반영됐으나 전용 앱이 없고, 월평균 접속일수가 6월 2.1일 → 10월 3.2일(연말 ~3.5일)로 저조.</li>
+                </ul>
+              </div>
+              <div class="rounded-xl bg-emerald-50/70 p-4 border border-emerald-100">
+                <h5 class="text-xs font-bold text-emerald-700 uppercase mb-1.5">어떻게 달성할 수 있는가 (실행 과제)</h5>
+                <ul class="space-y-1 text-sm text-slate-700 list-disc pl-4">
+                  <li><strong>27년 1월 데일리 출석설문 오픈</strong>(DAU 150→500 1차, 연말 3,000) 및 카카오 친구톡 휴면 복귀 캠페인</li>
+                  <li><strong>팜빌 모바일 앱 런칭</strong> 및 고민상담소 <strong>명의·명약사/약료 AI 24시간 내 답변</strong> 체계 완성</li>
+                  <li>유튜브 숏폼·외부 파트너스 접점 확대 + 더샵 약국몰 콘텐츠 이관·약사 브리프 정기 발행</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-2. 26년 팀 성과(Strengths) vs 미흡한 점(Gaps) 요약 -->
+      <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+              <i data-lucide="trophy" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-base font-extrabold text-slate-900">2026년 콘텐츠운영팀 주요 성과 (Strengths)</h4>
+              <p class="text-xs text-slate-500">구조적 인프라 통합 · AX 자동화 · 콘텐츠 다각화</p>
+            </div>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex gap-2.5"><span class="text-blue-600 font-bold">01</span><span><strong>닥터빌 6만 회원 조기 돌파:</strong> 컨퍼런스빌 통합 배포(10/27) 및 통합회원 고객센터(해피톡)·의료인인증 체계까지 연내 구축 완료.</span></li>
+            <li class="flex gap-2.5"><span class="text-blue-600 font-bold">02</span><span><strong>압도적 AX·업무 자동화 성과:</strong> 광고 배너 플랫폼, 팀 업무 관리 솔루션, 표준 제안서 자동 생성, 뉴스 보도자료 자동화, 학회일정 자동 업데이트(속도 8배), 설문·제휴 리포트 자동화 등 <strong>8대 AX 솔루션 상용화</strong>.</span></li>
+            <li class="flex gap-2.5"><span class="text-blue-600 font-bold">03</span><span><strong>비학술 웨비나·신규 콘텐츠 안착:</strong> 연간 비학술 웨비나 41건 기획/39건 송출(만족도 89~90.8점, 회당 3~4천명 신청), 심사청구 게시형 고도화, 브랜드존 샘플신청(퍼블 공수 10일 절감).</span></li>
+            <li class="flex gap-2.5"><span class="text-blue-600 font-bold">04</span><span><strong>팜빌 통합 운영 기반 마련:</strong> 명약사 5명·명의 아티클·퀴즈형 광고·자문단 의견반영(만족도 86.5%)·MO 버전 반영으로 27년 도약 발판 구축.</span></li>
+            <li class="flex gap-2.5"><span class="text-blue-600 font-bold">05</span><span><strong>연간 81.6억 P 투명한 포인트 운영·사용처 관리:</strong> 닥터빌 77.7억 P·팜빌 3.9억 P 지급 및 통합 통계 대시보드 기반 투명 정산·한도 관리 체계 확립, 사용률 86.6%/81.4% 달성 및 제로샵 자체 사용처 육성.</span></li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <i data-lucide="compass" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-base font-extrabold text-slate-900">2026년 미흡한 점 및 개선 시사점 (Gaps)</h4>
+              <p class="text-xs text-slate-500">활동성 지표 정체 · 리텐션 구조 · 외부 사업화 한계</p>
+            </div>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex gap-2.5"><span class="text-amber-600 font-bold">01</span><span><strong>가입자 대비 활동성(MAU/DAU) 전환 저조:</strong> 닥터빌(MAU 36.6%, DAU 42.3%)과 팜빌(MAU 12.7%) 모두 목표 대비 큰 격차. 단발성 유입을 데일리 습관으로 전환하는 온보딩·리텐션 설계 부족.</span></li>
+            <li class="flex gap-2.5"><span class="text-amber-600 font-bold">02</span><span><strong>핵심 신규 서비스의 연내 완료 지연:</strong> 채용서비스(제휴 난항으로 자체 모델 전환, 10%), 포인트샵 API 개편(55%), 팜빌 데일리 출석(60%)·휴면복귀(30%) 등 다수 과제가 27년으로 이월.</span></li>
+            <li class="flex gap-2.5"><span class="text-amber-600 font-bold">03</span><span><strong>포인트·수익화 모델 병목:</strong> 기프티콘·네이버페이 중단 이슈 대응에 리소스 소모, 파트너스 유료상담 POC 저조(9명), 소멸포인트 기부 기획 재경 이슈로 보류.</span></li>
+            <li class="flex gap-2.5"><span class="text-amber-600 font-bold">04</span><span><strong>AI 기획안 품질 편차 및 운영 리소스 분산:</strong> AI 기획 도구 리뷰 리젝 사례 발생, 월말 정산·CS·배너 등 반복 운영 업무가 신규 기획 리소스를 압박 → 27년 AX 고도화 필수.</span></li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-4" spellcheck="false">6만 달성 요인(언제·어떻게·성과·Next)과 MAU/DAU·팜빌 미달성 원인 및 27년 해결 과제를 대비해 설명합니다.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-scene" data-scene="5" id="scene-5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 05</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-5">2026년 연간 포인트 운영 성과 (81.6억 P 투명 관리)</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Points & Governance</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 5 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <!-- 3-2B. 2026년 연간 포인트 운영 성과 (지급 · 투명 통계관리 · 사용처 관리) -->
+      <div id="sec-points26" class="scroll-mt-24 space-y-5">
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-1.5 h-6 rounded-full bg-indigo-600"></div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900">2026년 연간 포인트 운영 성과 (지급 · 투명 통계관리 · 사용처 관리)</h3>
+              <p class="text-xs text-slate-500">출처: 닥터빌·팜빌 운영 대시보드(doctorville_dash) 기준 2026.01.01 ~ 2026.12.06 누적 집계</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold self-start sm:self-auto">
+            <i data-lucide="coins" class="w-3.5 h-3.5"></i> 양 플랫폼 합산 지급 81.6억 P · 사용 70.4억 P
+          </span>
+        </div>
+
+        <!-- 4 Executive Point KPI Cards -->
+        <div class="reveal grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="card-hover rounded-2xl bg-white border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>닥터빌 연간 지급 / 사용</span>
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">사용률 86.6%</span>
+            </div>
+            <div class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">77.7억 <span class="text-sm font-semibold text-slate-400">/</span> <span class="text-blue-700">67.5억 P</span></div>
+            <div class="mt-1 text-[11px] text-slate-500">지급 909.8만건 · 사용 46.9만건 · 소멸 1.0억 P</div>
+          </div>
+
+          <div class="card-hover rounded-2xl bg-white border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>닥터빌 잔여 포인트</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">43,275명 보유</span>
+            </div>
+            <div class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">18.9억 <span class="text-sm font-semibold text-slate-500">P</span></div>
+            <div class="mt-1 text-[11px] text-slate-500">전체 누적 지급 246억 · 누적 사용 227억 P (92.3%)</div>
+          </div>
+
+          <div class="card-hover rounded-2xl bg-white border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>팜빌 연간 지급 / 사용</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">사용률 81.4%</span>
+            </div>
+            <div class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">3.9억 <span class="text-sm font-semibold text-slate-400">/</span> <span class="text-emerald-700">2.9억 P</span></div>
+            <div class="mt-1 text-[11px] text-slate-500">지급 3.35만건 · 사용 1.58만건 · 소멸 3,199만 P</div>
+          </div>
+
+          <div class="card-hover rounded-2xl bg-white border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>팜빌 잔여 포인트</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">5,388명 보유</span>
+            </div>
+            <div class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">1.6억 <span class="text-sm font-semibold text-slate-500">P</span></div>
+            <div class="mt-1 text-[11px] text-slate-500">전체 누적 지급 6.6억 · 누적 사용 4.6억 P (74.9%)</div>
+          </div>
+        </div>
+
+        <!-- 3 Pillar Governance Cards: Grant / Transparent Statistics / Usage & Channel Management -->
+        <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-gradient-to-br from-blue-50/80 to-white border border-blue-200/80 p-5">
+            <div class="flex items-center gap-2 text-sm font-extrabold text-blue-900 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center"><i data-lucide="send" class="w-4 h-4"></i></span>
+              ① 연간 포인트 지급 체계화
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              연간 총 <strong>81.6억 P</strong>(닥터빌 77.7억 P · 팜빌 3.9억 P, 약 913만 건)의 세미나·심화설문·출석·이벤트 리워드를 주간 단위 정밀 지급·회수 운영. 6~11월 성수기 월 7.1~11.0억 P 규모 지급을 무중단 처리하고, 4만 이벤트·웰컴릴레이·약사 숏츠 챌린지 등 프로모션 리워드 기준 정립.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-indigo-50/80 to-white border border-indigo-200/80 p-5">
+            <div class="flex items-center gap-2 text-sm font-extrabold text-indigo-900 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+              ② 통계관리 기반 투명한 관리 적용
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              <strong>닥터빌·팜빌 통합 포인트 대시보드</strong> 및 주간보고 자동 집계를 통해 지급·사용·소멸·잔여·취소환불(복원) 전 항목을 투명하게 모니터링. 180만~200만 P 이상 보유자 한도 사전 안내, 네이버페이 연속 클릭 중복결제 방지 배포, 포인트 조회 API 반영으로 정산 오차·리스크 차단.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200/80 p-5">
+            <div class="flex items-center gap-2 text-sm font-extrabold text-emerald-900 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></span>
+              ③ 사용 활성화 및 사용처 다각화
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              닥터빌 <strong>86.6%</strong>(67.5억 P)·팜빌 <strong>81.4%</strong>(2.9억 P)의 높은 포인트 순환율 달성. 기프티콘 중단·네이버페이 당월 한도 이슈에 신속 대응하고, 현금성 쏠림(비즈마켓 63.9%·네이버페이 28.9%) 완화를 위해 <strong>제로샵</strong> 공통 배너·기획전(닥터빌 1.36억 P, 팜빌 0.50억 P·17.1%) 및 API 개편 추진.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2 Interactive Animated Point Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Chart 6: Monthly Point Grant vs Usage -->
+          <div class="reveal lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="bar-chart-2" class="w-4 h-4 text-blue-600"></i>
+                  2026년 월별 포인트 지급 · 사용 추이 (1~12월*)
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5" id="point-monthly-subtitle">닥터빌: 하반기(6~11월) 월평균 9.4억 P 지급 · 11월 사용 10.6억 P 최고치 (*12월은 12/6 기준)</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                <button type="button" data-point-tab="drville" class="point-tab-btn px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">닥터빌 (억 P)</button>
+                <button type="button" data-point-tab="pharmville" class="point-tab-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">팜빌 (만 P)</button>
+              </div>
+            </div>
+            <div class="relative h-72">
+              <canvas id="chartPointMonthly"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 7: Point Usage Channel Share Doughnut -->
+          <div class="reveal lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
+                  2026년 사용처별 포인트 비중
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5" id="point-channel-subtitle">닥터빌 총 67.5억 P (469,019건) 사용처 분포</p>
+              </div>
+            </div>
+            <div class="relative h-72">
+              <canvas id="chartPointChannel"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-5" spellcheck="false">연간 81.6억 P 지급·70.4억 P 사용(사용률 86.6%/81.4%) 및 대시보드 기반 투명 통계·사용처 관리 성과를 공유합니다.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-scene" data-scene="6" id="scene-6">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 06</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-6">2026년 완료 과제(20건) & 핵심 진행 프로젝트(14건)</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Execution Board</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 6 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <section id="sec-tasks26" class="space-y-8">
+      <!-- 3-3. 한 일 전체 정리 (완료·배포 완료) -->
+      <div class="reveal bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-lg font-extrabold text-slate-900">3-2. 2026년 한 일 전체 정리 (완료 · 배포 완료 기준)</h3>
+              <span id="done-count-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">20건</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">연간 주간보고 전체 시트 기준 완료(100%) 및 상용 배포·운영 전환이 완료된 핵심 과제</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="done-search" type="text" placeholder="과제명·담당자 검색..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 w-44 sm:w-52" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400 font-semibold mr-1">분야:</span>
+          <button type="button" data-done-cat="all" class="done-cat-btn px-3 py-1 rounded-full bg-slate-900 text-white font-semibold transition">전체</button>
+          <button type="button" data-done-cat="플랫폼·서비스" class="done-cat-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">플랫폼·서비스</button>
+          <button type="button" data-done-cat="콘텐츠·이벤트" class="done-cat-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">콘텐츠·이벤트</button>
+          <button type="button" data-done-cat="AX·자동화" class="done-cat-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">AX·자동화</button>
+        </div>
+
+        <div id="done-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1"></div>
+      </div>
+
+      <!-- 3-4. 진행 중인 일 전체 정리 (100% 미만 + 보류) -->
+      <div class="reveal bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 text-amber-700">
+                <i data-lucide="loader" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-lg font-extrabold text-slate-900">3-3. 진행 중 · 미완료 핵심 프로젝트 정리 (루틴 업무 제외)</h3>
+              <span id="wip-count-badge" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">14건</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">포인트 지급·정산·CS·정기 콘텐츠 업로드 등 지속 루틴 업무를 제외하고, 100% 미만 진행 중인 신규·개편·이관 프로젝트(13건) 및 보류(1건)만 선별</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" data-wip-svc="all" class="wip-svc-btn px-3 py-1 rounded-full bg-slate-900 text-white font-semibold transition">전체</button>
+            <button type="button" data-wip-svc="닥터빌" class="wip-svc-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">닥터빌</button>
+            <button type="button" data-wip-svc="팜빌" class="wip-svc-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">팜빌</button>
+            <button type="button" data-wip-svc="공통" class="wip-svc-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold transition">공통·기타</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase bg-slate-50/70">
+                <th class="py-3 px-3 rounded-tl-lg">분야 / 서비스</th>
+                <th class="py-3 px-3">업무명</th>
+                <th class="py-3 px-3">담당</th>
+                <th class="py-3 px-3 w-36">진행률</th>
+                <th class="py-3 px-3">목표 일정</th>
+                <th class="py-3 px-3 rounded-tr-lg">주요 현황 및 다음 단계</th>
+              </tr>
+            </thead>
+            <tbody id="wip-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-6" spellcheck="false">완료·배포 완료 20건과 지속 루틴 업무를 제외한 핵심 진행·보류 프로젝트 14건을 확인합니다.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-scene" data-scene="7" id="scene-7">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 07</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-7">2027년 도약 목표 · Object & 비중 배분</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">2027 Targets</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 7 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ========================================================= -->
+    <!-- SECTION 2: 27년 목표 한눈에 보기                            -->
+    <!-- ========================================================= -->
+    <section id="sec-goals27" class="scroll-mt-20 space-y-6">
+      <div class="reveal">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">ROADMAP STAGE 03 · 2027 도약 목표</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">2027년 핵심 목표 한눈에 보기</h2>
+        <p class="mt-1 text-sm text-slate-600">2026년 실적 대비 2027년 도약 목표 및 기획운영팀 핵심 비중 배분</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 4: 2026 Actual vs 2027 Target -->
+        <div class="reveal lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-indigo-600"></i>
+                2026년 실적 vs 2027년 목표 점프 비교
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">닥터빌 리텐션(MAU/DAU) 2.5배 도약 · 팜빌 DAU 18배 도약 목표</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              <button type="button" data-jump-tab="drville" class="jump-tab-btn px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition">닥터빌</button>
+              <button type="button" data-jump-tab="pharmville" class="jump-tab-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">팜빌</button>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartJump27"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 5: 2027 Team Weight Doughnut -->
+        <div class="reveal lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-blue-600"></i>
+              2027 기획운영팀 목표 비중 배분 (100%)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">닥터빌 60% · 팜빌 35% · 공통 역량 5%</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartWeight27"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2027 Target Summary Cards -->
+      <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card-hover rounded-2xl bg-gradient-to-br from-blue-50 to-white border border-blue-200/80 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">닥터빌 (비중 60%)</span>
+            <i data-lucide="stethoscope" class="w-5 h-5 text-blue-600"></i>
+          </div>
+          <div class="text-xs font-bold text-blue-900 bg-blue-100/70 rounded-lg px-2.5 py-1.5 mb-2.5 leading-snug">
+            O: 의료진의 진료·경영·삶 의사결정 지원 및 학술 소통·타 플랫폼 Win-Win 협업 기반 의료 플랫폼 중심 도약
+          </div>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li class="flex justify-between"><span>매출 목표 (비중 3:7)</span><strong class="text-slate-900">220억 원</strong></li>
+            <li class="flex justify-between"><span>전체 회원수</span><strong class="text-blue-700">70,000명 (+4,262)</strong></li>
+            <li class="flex justify-between"><span>MAU / DAU</span><strong class="text-blue-700">30,000 / 20,000</strong></li>
+          </ul>
+          <p class="mt-3 pt-3 border-t border-blue-100 text-xs text-slate-600">핵심 축: 신규회원 30일 온보딩, 리텐션 콘텐츠, 학회 도서관·채용 서비스 상반기 런칭, SEO/GEO/AEO</p>
+        </div>
+
+        <div class="card-hover rounded-2xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200/80 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">팜빌 (비중 35%)</span>
+            <i data-lucide="pill" class="w-5 h-5 text-emerald-600"></i>
+          </div>
+          <div class="text-xs font-bold text-emerald-800 bg-emerald-100/70 rounded-lg px-2.5 py-1.5 mb-2.5">
+            O: 팜빌로 똑똑한 약사 1,000명을 만든다 (매일 들어오는 약사)
+          </div>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li class="flex justify-between"><span>약사 회원수</span><strong class="text-emerald-700">20,000명 (신규 6,000)</strong></li>
+            <li class="flex justify-between"><span>DAU</span><strong class="text-emerald-700">3,000명 (26년 대비 18x)</strong></li>
+            <li class="flex justify-between"><span>월 평균 방문일수</span><strong class="text-emerald-700">15일 (26년 약 3.5일)</strong></li>
+          </ul>
+          <p class="mt-3 pt-3 border-t border-emerald-100 text-xs text-slate-600">핵심 축: 모바일 앱 런칭, 24시간 내 명의·명약사/AI 답변, 데일리 출석설문, 약사 공부 콘텐츠</p>
+        </div>
+
+        <div class="card-hover rounded-2xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/90 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">공통 역량 (비중 5%)</span>
+            <i data-lucide="sparkles" class="w-5 h-5 text-slate-700"></i>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li class="flex justify-between"><span>주니어 역량 강화</span><strong class="text-slate-900">분기 1회 미션 (팀 8건)</strong></li>
+            <li class="flex justify-between"><span>시니어 혁신과제</span><strong class="text-slate-900">3분기 내 운영적용 3건</strong></li>
+            <li class="flex justify-between"><span>최종 평가 시점</span><strong class="text-slate-900">4분기 사업부장 보고</strong></li>
+          </ul>
+          <p class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">핵심 축: AX 기획·AI 활용 판단 기준 수립, 반복 업무 자동화 및 실질적 서비스 상용화 전환</p>
+        </div>
+      </div>
+    </section>
+
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-7" spellcheck="false">26년 실적 대비 27년 도약 목표와 닥터빌·팜빌 Object 및 팀 목표 비중(60% / 35% / 5%)을 제시합니다.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-scene" data-scene="8" id="scene-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">SCENE 08</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-800" data-editable="true" data-edit-id="scene-title-8">2027년 기획운영팀 OKR · 전략 · 팀원별 실행 계획</h2>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">2027 Action Plan</span>
+          </div>
+          <div class="text-xs text-slate-400 font-semibold">Scene 8 / 8</div>
+        </div>
+      </div>
+      <div class="sb-scene-body max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ========================================================= -->
+    <!-- SECTION 4: 27년 기획운영팀 계획                             -->
+    <!-- ========================================================= -->
+    <section id="sec-plan27" class="scroll-mt-20 space-y-6">
+      <div class="reveal">
+        <span class="text-xs font-bold uppercase tracking-wider text-violet-700 bg-violet-50 px-2.5 py-1 rounded-md">ROADMAP STAGE 04 · 2027 분기별 실행 계획</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">2027년 기획운영팀 계획 (OKR · 전략 · 액션플랜)</h2>
+        <p class="mt-1 text-sm text-slate-600">『27년 목표 수립』 팀_개인목표 시트 기획운영팀 표 기반 Object · Key Result · 전략 · 액션플랜 및 팀원별 실행 계획</p>
+      </div>
+
+      <!-- Platform Objectives Banner -->
+      <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-gradient-to-r from-blue-900 to-indigo-900 text-white p-5 shadow-sm">
+          <div class="flex items-center gap-2 text-xs font-bold text-blue-200 uppercase mb-1.5">
+            <i data-lucide="flag" class="w-4 h-4"></i> 닥터빌 2027 Object (핵심 지향점)
+          </div>
+          <p class="text-base font-bold leading-snug">“의료진의 진료·경영·삶의 의사결정을 지원하고, 임상·학술 소통과 타 플랫폼 Win-Win 협업으로 의료 플랫폼의 중심이 된다.”</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5 text-[11px] text-blue-100">
+            <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15">학술 가치 · 임상 경험 소통의 장</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15">진료·경영·삶 의사결정 지원</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15">타 플랫폼 협업 Win-Win 생태계</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-5 shadow-sm">
+          <div class="flex items-center gap-2 text-xs font-bold text-emerald-200 uppercase mb-1.5">
+            <i data-lucide="flag" class="w-4 h-4"></i> 팜빌 2027 Object (원문)
+          </div>
+          <p class="text-base font-bold leading-snug">“팜빌로 똑똑한 약사 1,000명을 만든다. 똑똑한 약사는 팜빌에 매일 들어오는 약사로 정의한다.”</p>
+          <p class="mt-2 text-xs text-emerald-200/90">고민·질문 24시간 내 해결(명의·명약사·약료 AI) + 지속 공부 환경 + 모바일 앱 런칭 (총 비중 35%)</p>
+        </div>
+      </div>
+
+      <!-- Team OKR Accordion Table -->
+      <div class="reveal space-y-3" id="okr-cards-container"></div>
+
+      <!-- Team Member 2027 Execution Plan Tabs -->
+      <div class="reveal bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-violet-600"></i>
+              기획운영팀 팀원별 2027 핵심 실행 과제 연계
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">팀 목표(KR)에 연결된 개인별 핵심 과업 및 산출물 목표 (이름을 클릭해 확인)</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="member-plan-tabs"></div>
+        </div>
+        <div id="member-plan-content" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+      </div>
+      <!-- Storyboard Director / Presenter Notes (Always Editable) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="rounded-2xl bg-amber-50/75 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 shrink-0 pt-0.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i>
+            <span>스토리보드 발표·수정 메모</span>
+          </div>
+          <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[24px] outline-none rounded px-1.5 py-0.5 focus:bg-white/90" contenteditable="true" data-note-id="scene-note-8" spellcheck="false">닥터빌·팜빌 Object 아래 6대 KR별 액션플랜·평가기준(100~60점)과 팀원 5인의 개인 실행 로드맵을 공유합니다.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Storyboard Navigation Bar -->
+  <div id="sb-bottom-nav" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 no-print">
+    <div class="rounded-2xl bg-white border border-slate-200/90 shadow-sm px-4 py-3 flex items-center justify-between gap-3">
+      <button id="btn-bottom-prev" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-bold text-slate-700 disabled:opacity-40 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> 이전 씬
+      </button>
+      <div class="text-xs font-bold text-slate-500">
+        <span id="bottom-scene-indicator" class="text-blue-700">SCENE 01 / 08</span>
+        <span class="hidden sm:inline text-slate-400 ml-2">· 키보드 ← / → 키로 이동 가능</span>
+      </div>
+      <button id="btn-bottom-next" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs sm:text-sm font-bold text-white disabled:opacity-40 transition">
+        다음 씬 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>2026 콘텐츠운영팀 연간 결산 &amp; 2027 기획운영팀 스토리보드 보고서 · 기준일 2026-12-06</div>
+      <div class="flex items-center gap-3">
+        <span>출처: 2026 닥터빌사업부 주간보고 / 27년 목표 수립 / doctorville_dash</span>
+        <button id="btn-print" type="button" class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> 인쇄 / PDF 저장
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- In-page Toast Notification -->
+  <div id="sb-toast" class="sb-toast rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-xl flex items-center gap-2 no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="sb-toast-msg">저장되었습니다.</span>
+  </div>
+  <script>
+    // =========================================================================
+    // 1. GROUNDED DATA STORE (100% Verified from Spreadsheets)
+    // =========================================================================
+    const DATA = {
+      memberTrend: {
+        drville: {
+          labels: ['1/4', '1/30', '3/1', '3/27', '4/10', '5/31', '6/28', '7/26', '8/30', '9/27', '10/25', '11/1', '11/29', '12/6'],
+          values: [36590, 37096, 38581, 39788, 40156, 41162, 41623, 42073, 42508, 42973, 43299, 65307, 65655, 65738],
+          target: 60000,
+          color: '#2563eb',
+          fill: 'rgba(37, 99, 235, 0.12)',
+          subtitle: '닥터빌: 연초 36,590명 → 4월 4만 돌파 → 10/27 컨퍼런스빌 통합 배포(+22,008명)로 65,738명 달성 (109.6%)'
+        },
+        pharmville: {
+          labels: ['1/4', '1/30', '2/22', '3/27', '4/3', '10/25', '11/1', '11/8', '11/22', '11/29', '12/6'],
+          values: [10731, 11058, 11246, 11766, 11798, 13548, 13605, 13675, 13804, 13855, 13907],
+          target: 20000,
+          color: '#059669',
+          fill: 'rgba(5, 150, 105, 0.12)',
+          subtitle: '팜빌: 연초 10,731명 → 12/06 기준 13,907명 (+29.6% 성장, 목표 2만 대비 69.5% 미달성)'
+        }
+      },
+      activeTrend: {
+        labels: ['10/12', '10/19', '10/26', '11/02', '11/09', '11/16', '11/23', '11/30'],
+        drville: {
+          mau: [10176, 10245, 10326, 10486, 10644, 10773, 10878, 10991],
+          dau: [7793, 7991, 8072, 8126, 8229, 8287, 8349, 8454],
+          subtitle: '닥터빌: MAU 8주 연속 상승(10,176 → 10,991, +8.0%), DAU 꾸준한 우상향(7,793 → 8,454, +8.5%)'
+        },
+        pharmville: {
+          mau: [1307, 1377, 1420, 1421, 1458, 1386, 1310, 1273],
+          dau: [148, 157, 174, 160, 174, 154, 160, 167],
+          subtitle: '팜빌: 11월 2주 MAU 1,458 피크 후 소폭 조정(1,273명), DAU 148~174명 박스권 유지'
+        }
+      },
+      roadmapMilestones: [
+        {
+          period: '2026 H1 (1~6월)', phase: 'Phase 01 · 기반 구축 & 4만 돌파', badge: 'bg-blue-600', statusText: '완료',
+          items: [
+            { svc: '닥터빌', tag: '완료', title: '4만 회원 돌파(4/10) 및 기념 댓글 이벤트', desc: '2,482명 참여 · 2,595건 댓글 · 121.6만P 지급' },
+            { svc: '닥터빌', tag: '완료', title: '비학술 웨비나 런칭 및 해외학회 41건 구축', desc: '상속 3,279명·금융 2,646명 시청 흥행' },
+            { svc: '공통·AX', tag: '완료', title: '포인트샵·제로샵 공통 배너 배포(5/20)', desc: '닥터빌·팜빌 공통 노출 구조 및 풀무원 제로딜 연계' },
+            { svc: '팜빌', tag: '완료', title: '더샵 유입 TF 운영 및 자문단 의견반영', desc: '회원 10,731 → 11,798명+, 자문단 만족도 86.5%' }
+          ]
+        },
+        {
+          period: '2026 H2 (7~10월)', phase: 'Phase 02 · 플랫폼 통합 & 6만 달성', badge: 'bg-indigo-600', statusText: '완료',
+          items: [
+            { svc: '닥터빌', tag: '핵심달성', title: '컨퍼런스빌 통합 배포(10/27) → 6만 돌파', desc: '+22,008명(+50.8%) 급증, 65,307명 돌파' },
+            { svc: '닥터빌', tag: '완료', title: '브랜드존 샘플·데모 신청 배포(10/27)', desc: 'HTML 직접 작성으로 퍼블 공수 10일 절감' },
+            { svc: '팜빌', tag: '완료', title: '팜빌 MO(모바일 웹) 반영(10/26) & 명약사 섭외', desc: '모바일 접근성 확보 및 명약사 5명 운영 개시' },
+            { svc: '공통·AX', tag: '완료', title: '광고 배너 플랫폼 · 팀 업무관리 · 학회일정 자동화', desc: '학회일정 처리속도 8배 절감, 광고 대시보드 상용화' }
+          ]
+        },
+        {
+          period: '2026 결산 (11~12월)', phase: 'Phase 03 · 81.6억P 결산 & 인프라 마감', badge: 'bg-sky-600', statusText: '진행/마감',
+          items: [
+            { svc: '공통·AX', tag: '완료', title: '뉴스 자동화(11/9)·제안서/신청웹·해피톡 이관(12/1)', desc: '8대 AX 솔루션 상용화 및 12/4 계정관리 웹앱 전환' },
+            { svc: '공통·AX', tag: '결산', title: '연간 포인트 81.6억 P 지급 · 70.4억 P 투명 관리', desc: '닥터빌 사용률 86.6%(67.5억P) · 팜빌 81.4%(2.9억P)' },
+            { svc: '닥터빌', tag: '진행', title: '포인트샵 API 개편(55%) · 채용(10%) · 기관세미나(20%)', desc: '27년 상반기 런칭 목표로 기획·개발 이월' },
+            { svc: '팜빌', tag: '진행', title: '더샵 약국몰 콘텐츠 이관(80%) · 데일리 출석(60%)', desc: '어드민 기획 개발팀 전달, 27년 1월 오픈 준비' }
+          ]
+        },
+        {
+          period: '2027 Q1 (1~3월)', phase: 'Phase 04-A · 온보딩 & 데일리 루틴 가동', badge: 'bg-emerald-600', statusText: '27년 계획',
+          items: [
+            { svc: '팜빌', tag: '1/13 오픈', title: '약사 데일리 출석설문 오픈 & 휴면 복귀 캠페인', desc: '일평균 출석 300명 목표, 카카오 친구톡 2,000명 모집' },
+            { svc: '닥터빌', tag: 'Q1 구축', title: '신규회원 코호트·로그인 대시보드 & 30일 온보딩', desc: '가입 후 30일 이내 평균 10일↑ 로그인, 의원 33%↑' },
+            { svc: '닥터빌', tag: 'Q1 착수', title: '닥터빌 앱 전환 GA 분석 · 비학술 연속 시리즈', desc: '모바일 우선 기능 선정, 연속 수강률 70% 시리즈 편성' },
+            { svc: '공통·AX', tag: 'Q1 정착', title: 'CS 처리 기준 정책 수립 · 광고 플랫폼 개선 범위 확정', desc: '반복 문의 상위 50% 분석, 주니어 1분기 미션 개시' }
+          ]
+        },
+        {
+          period: '2027 Q2 (4~6월)', phase: 'Phase 04-B · 핵심 신규 서비스 대거 런칭', badge: 'bg-teal-600', statusText: '27년 계획',
+          items: [
+            { svc: '닥터빌', tag: '상반기 런칭', title: '학회 도서관 · 채용 서비스 상반기 런칭', desc: '신규 회원 유입 파이프라인 구축 및 SEO/GEO/AEO 개편' },
+            { svc: '팜빌', tag: '상반기 런칭', title: '팜빌 모바일 앱 런칭 & 약사 브리프·명의 시리즈', desc: '어디서든 쓰는 앱 UX, 고민상담소 24시간 내 답변 체계' },
+            { svc: '닥터빌', tag: '상반기 파일럿', title: '회원 참여형 데일리 미션 · 오프라인 세미나 파일럿', desc: '드럭인포 기반 신규 MVP 1건 확보, 앱 데모 제작' },
+            { svc: '공통·AX', tag: '상반기 오픈', title: '파트너 셀프 게시 오픈 · 광고 플랫폼 개선 적용', desc: '파트너 직접 발행 체계 구축, 광고 업무시간 20%↓' }
+          ]
+        },
+        {
+          period: '2027 H2 (7~12월)', phase: 'Phase 05 · 스케일업 & 2027 목표 달성', badge: 'bg-violet-600', statusText: '27년 목표',
+          items: [
+            { svc: '닥터빌', tag: '연말 목표', title: '회원 70,000명 · MAU 30,000 · DAU 20,000 달성', desc: '매출 220억(3:7) 지원, 앱 전환 개발 검토 자료 제출' },
+            { svc: '팜빌', tag: '연말 목표', title: '똑똑한 약사 1,000명 · 회원 2만 · DAU 3,000', desc: '월평균 방문 15일 달성, 유튜브 구독자·외부 유입 확대' },
+            { svc: '공통·AX', tag: '3~4분기', title: '시니어 혁신과제 3건 운영 적용 · 반복 문의 20%↓', desc: 'AI 활용 판단 기준 팀 정착, 주니어 미션 8건 완료' },
+            { svc: '공통·AX', tag: '4분기 보고', title: '2027 기획운영팀 성과 최종 마감 및 사업부장 보고', desc: '정량 지표·AX 절감 효과 전후 비교 최종 평가' }
+          ]
+        }
+      ],
+      points2026: {
+        labels: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월*'],
+        drville: {
+          unit: '억 P',
+          grant: [2.2, 2.8, 4.6, 5.4, 4.7, 10.0, 10.7, 7.6, 11.0, 7.1, 10.2, 1.4],
+          use: [2.9, 2.7, 3.9, 3.6, 4.0, 6.5, 8.6, 8.1, 7.5, 5.7, 10.6, 3.6],
+          monthlySubtitle: '닥터빌: 하반기(6~11월) 월평균 9.4억 P 지급 · 11월 사용 10.6억 P 최고치 (*12월은 12/6 기준)',
+          channelSubtitle: '닥터빌 총 67.5억 P (469,019건) 사용처 분포',
+          channels: ['비즈마켓 (63.9%)', '네이버페이 (28.9%)', '기프티콘 (2.9%)', '제로샵 (2.0%)', '호텔패스 (1.3%)', '기타·하늘맛 등 (1.1%)'],
+          channelValues: [43.14, 19.50, 1.93, 1.36, 0.87, 0.71],
+          channelColors: ['#1d4ed8', '#10b981', '#f59e0b', '#6366f1', '#0ea5e9', '#94a3b8']
+        },
+        pharmville: {
+          unit: '만 P',
+          grant: [5238, 419, 9413, 1036, 1449, 2167, 2537, 8374, 3070, 2252, 2371, 417],
+          use: [3979, 1470, 4844, 2683, 1782, 2219, 2443, 3834, 2269, 1529, 1588, 459],
+          monthlySubtitle: '팜빌: 3월(9,413만 P)·8월(8,374만 P) 대형 캠페인 지급 피크, 연간 사용률 81.4% (*12월은 12/6 기준)',
+          channelSubtitle: '팜빌 총 2.91억 P (15,814건) 사용처 분포',
+          channels: ['빌마켓 (72.4%)', '제로샵 (17.1%)', '기타 사용 (10.5%)'],
+          channelValues: [21061, 4982, 3056],
+          channelColors: ['#059669', '#6366f1', '#94a3b8']
+        }
+      },
+      jump27: {
+        drville: {
+          labels: ['전체 회원수', 'MAU', 'DAU'],
+          actual26: [65738, 10991, 8454],
+          target27: [70000, 30000, 20000]
+        },
+        pharmville: {
+          labels: ['전체 회원수', 'DAU', '월평균 방문일수(x100)'],
+          actual26: [13907, 167, 350],
+          target27: [20000, 3000, 1500]
+        }
+      },
+      completedTasks: [
+        { cat: '플랫폼·서비스', svc: '닥터빌·공통', title: '닥터빌-컨퍼런스빌 통합 배포 및 의료인인증 구축', owner: '조현빈', date: '10/27 배포 · 11/12 추가', desc: '통합 기획·개발·QA 및 10/27 배포 완료로 회원수 +22,008명(+50.8%) 급증 견인. 11/12 통합회원 마이페이지 의료인인증 배포 완료.' },
+        { cat: '플랫폼·서비스', svc: '닥터빌', title: '브랜드존 의약품·기기 샘플/데모 신청 기능 배포', owner: '이유리', date: '10/27 상용 빌드', desc: 'HTML 프로토콜 직접 작성으로 디자인/퍼블 공수 10일 절감, 배너 제작 및 상용 배포 완료.' },
+        { cat: '플랫폼·서비스', svc: '닥터빌·팜빌', title: '포인트샵·제로샵 공통 배너 노출 구조 및 어드민 배포', owner: '조현빈', date: '05/20 배포', desc: '닥터빌·팜빌 공통 배너 노출 구조 설계, 어드민 배포 완료 및 풀무원 제로딜 판매 연계.' },
+        { cat: '플랫폼·서비스', svc: '팜빌', title: '팜빌 모바일(MO) 버전 상용 반영', owner: '이혜원', date: '10/26 반영 완료', desc: '약사 회원의 모바일 접근성 확보를 위한 팜빌 MO 버전 상용 반영 완료.' },
+        { cat: '플랫폼·서비스', svc: '공통', title: '통합회원 고객센터(해피톡) 인수인계 및 오픈', owner: '김리원·조현빈', date: '12/01 이관 완료', desc: '제로샵 통합회원 고객센터 인수인계 및 12/1 해피톡 상담 채널 이관·FAQ 가이드 정리 완료.' },
+        { cat: '플랫폼·서비스', svc: '닥터빌', title: '보유 포인트 180만~200만 한도 관리 및 네이버페이 중복결제 방지 배포', owner: '이유리·김수정', date: '11/04 완료', desc: '180만P 이상 보유자 안내, 당월 한도 조정·연속 클릭 방지 UI 로직 배포 및 포인트 조회 API 반영.' },
+        { cat: '콘텐츠·이벤트', svc: '닥터빌', title: '닥터빌 4만 회원 달성 댓글 이벤트 및 정산', owner: '김수정', date: '상반기 완료', desc: '4월 4만 회원 돌파 기념 이벤트 성료 (2,482명 참여, 총 댓글 2,595건, 121.6만P 지급).' },
+        { cat: '콘텐츠·이벤트', svc: '닥터빌·팜빌', title: '닥터스 파트너스 비학술 웨비나 런칭 및 39건 송출', owner: '윤성원·김리원', date: '연중 39/40건 송출', desc: '연간 기획 41·편성 41·송출 39건 달성. 상속(3,279명), 금융(2,646명), 세무(3,313명/만족도 89점), 심사청구(4,229명 신청/만족도 90.8점) 등 흥행.' },
+        { cat: '콘텐츠·이벤트', svc: '닥터빌', title: '심사청구 게시형 콘텐츠 고도화·썸네일 자동화 및 이관', owner: '오정인·김리원', date: '10월 고도화·이관', desc: '게시형 샘플 콘텐츠·썸네일 자동 생성 구축 후 운영 담당자 이관 완료. 12월 국가시책·보험청구 2건 및 릭시백서 12월호 게시.' },
+        { cat: '콘텐츠·이벤트', svc: '닥터빌', title: '해외학회스케치 콘텐츠 누적 구축 및 정기 배포', owner: '이유리·김리원', date: '상반기 41건+지속', desc: '상반기 누적 41건(영상 21·리포트 20) 완료 및 12월 1주 UEGW·ASHG·TCT 등 영상 4건·리포트 7건 추가 게시.' },
+        { cat: '콘텐츠·이벤트', svc: '팜빌', title: '팜빌 명약사 5명 섭외·운영 및 11월 명의 아티클 발행', owner: '김재환', date: '11/30 마감', desc: '명약사 5명(상시 2명) 섭외·프로필 제작·댓글 활동 개시 및 11월 명의 아티클 3건(박성훈·임현창·조용인 교수) 발행.' },
+        { cat: '콘텐츠·이벤트', svc: '팜빌', title: '팜빌 퀴즈형 광고상품(이지덤·우루사 3회차) 11월 운영 마감', owner: '김재환', date: '11/30 종료', desc: '11월 이지덤·우루사 3회차 운영 종료 및 회차별 정답률·만족도 결과보고서 BM 공유 완료.' },
+        { cat: 'AX·자동화', svc: '닥터빌', title: '닥터빌 뉴스 공공기관 보도자료 등록 자동화(엔디소프트)', owner: '조현빈', date: '11/09 적용 완료', desc: '엔디소프트 연동 기반 공공기관 보도자료 자동 등록 적용 및 통계 데이터 정리 완료.' },
+        { cat: 'AX·자동화', svc: '닥터빌·팜빌', title: '광고 배너 운영 플랫폼(배너 통계 자동화·대시보드) 상용화', owner: '김현민·이유리', date: '10/30 상용화', desc: '닥터빌 광고 운영 플랫폼 구축·데이터 자동 동기화 완료 및 팜빌 배너 운영 메뉴 확장 배포.' },
+        { cat: 'AX·자동화', svc: '공통', title: '팀 업무 관리 솔루션 구축 및 파일럿 배포', owner: '오정인', date: '10/30 구축 완료', desc: '주간 업무 보고 입력·취합 리포트 및 월간 성과 보고 자동 생성 솔루션 구현 완료.' },
+        { cat: 'AX·자동화', svc: '공통', title: '표준 제안서 자동 생성 솔루션 구축', owner: '오정인', date: '11/27 완료', desc: '마케팅팀 이관 완료, 매체 경쟁 비교 내용 및 수정 단가표 반영 완료.' },
+        { cat: 'AX·자동화', svc: '공통', title: '세미나·심포지움 신청 웹 구축 및 2차 개선', owner: '오정인', date: '11/20 완료', desc: '신청 웹 구축 및 2차 개선(메일 인증 로그인, 관리자 추가 정보 입력 기능) 반영 완료.' },
+        { cat: 'AX·자동화', svc: '공통', title: '사업부 플랫폼 운영 계정 및 관계사 관리 웹앱 전환', owner: '이유리', date: '12/04 완료', desc: '전체 검색·즐겨찾기·모니터링 사이트 관리 기능 디벨롭 후 12/4 기존 구글시트 중단 및 웹앱 전환 완료.' },
+        { cat: 'AX·자동화', svc: '공통', title: '제휴 검토(4P/SWOT)·경쟁사 모니터링 및 웨비나 리포트 자동화', owner: '윤성원', date: '11월 운영 적용', desc: '숨메디텍·ERA코리아 제휴 검토 자동 보고서 및 비학술 웨비나 설문 결과 리포트 자동 발송 실무 적용.' },
+        { cat: 'AX·자동화', svc: '닥터빌', title: '학회일정 자동 업데이트(속도 8배)·주/월간 통계·드럭인포 자동메일', owner: '이유리', date: '8~12월 완료', desc: 'KMA 연수교육 일정 주간 자동 조회(처리속도 8배 절감), 주/월간 통계 자동화 및 12/3 드럭인포 인사이트 자동메일 완료.' }
+      ],
+      wipTasks: [
+        { cat: '콘텐츠 신규', svc: '닥터빌', title: '소규모 오프라인 세미나 기획', owner: '윤성원', prog: 15, status: '진행', due: '2027-03-31', note: '연자 일정 협의(2/20~21), 삼성동 8층 컨퍼런스룸 장소 확보 논의' },
+        { cat: '콘텐츠 신규', svc: '팜빌', title: '휴면회원 복귀 이벤트 기획', owner: '김재환', prog: 30, status: '진행', due: '2027-01-31', note: '이전 피드백 반영 기획 재구성 완료(12/3), 공유 후 1월 오픈 예정' },
+        { cat: '콘텐츠 신규', svc: '팜빌', title: '팜빌 활성화 과제 (약국소식지·지표분석)', owner: '김재환', prog: 50, status: '진행', due: '2026-12-31', note: '약국소식지 12월호 게시(12/4), 월평균 접속일수 분석(6월 2.1→10월 3.2일)' },
+        { cat: '콘텐츠 신규', svc: '팜빌', title: '더샵플러스 홍보/확산 프로젝트', owner: '이혜원', prog: 60, status: '진행', due: '2026-12-02', note: '더샵 주체 약국경영 카테고리 영상·이벤트 발행 방향으로 조정 협의' },
+        { cat: '콘텐츠 신규', svc: '팜빌', title: '팜빌 설문 활용 데일리 출석체크 기능 기획', owner: '이혜원', prog: 60, status: '진행', due: '2027-01-13', note: '어드민 기획 완료 및 개발팀 전달 (DAU 150→500명 1차 목표)' },
+        { cat: '콘텐츠 신규', svc: '공통', title: '파트너스 직접 소식 업로드 기능 개발', owner: '이혜원', prog: 20, status: '진행', due: '2027-02-28', note: '1차 기획안 작성 완료(11/12), 운영 공수 절감형 셀프 업로드 구조' },
+        { cat: '콘텐츠 신규', svc: '팜빌', title: '팜빌 X 명의 약사 전문교육 과정', owner: '이혜원', prog: 10, status: '진행', due: '2027-02-28', note: '김도훈 교수 자문 미팅 완료(11/26), 사전질문-강의 연계 구성 확정' },
+        { cat: '콘텐츠 신규', svc: '공통', title: '소멸포인트 기부 기획', owner: '이혜원', prog: 50, status: '보류', due: '2026-11-27', note: '재경팀 확인사항 정리 완료 → 2027년 재경팀 검토 후 진행 여부 결정(보류)' },
+        { cat: '플랫폼 신규', svc: '닥터빌', title: '기관 채널 라이브세미나 서비스', owner: '조현빈', prog: 20, status: '진행', due: '2027-01-29', note: '서비스 개요 기획 방향 수정 및 구체화 진행 중' },
+        { cat: '플랫폼 신규', svc: '닥터빌', title: '채용서비스 구축', owner: '오정인', prog: 10, status: '진행', due: '2027-03-31', note: '닥터커리어·초빙닷컴 제휴 난항 → 자체 구축 모델로 전환 기획 착수' },
+        { cat: '플랫폼 개편', svc: '닥터빌', title: '포인트샵(제로샵) 개편 (API 연동)', owner: '김현민', prog: 55, status: '진행', due: '2026-12-31', note: '제로샵 API 정의서·연동문서 수령 후 내부 테스트 및 데이터 관리 논의' },
+        { cat: '플랫폼 이관', svc: '팜빌', title: '더샵 약국몰 콘텐츠 이관', owner: '오정인', prog: 80, status: '진행', due: '2026-12-31', note: '콘텐츠 분류 검토 완료(학술·매거진·복약지도 신규 생성, POP 연동), DB 이관 착수' },
+        { cat: '플랫폼 개선', svc: '공통', title: '통합회원 FAQ 개선 (해피톡 설정)', owner: '조현빈', prog: 90, status: '진행', due: '2026-12-11', note: '12/1 이관 완료, 해피톡 내 FAQ 최종 설정 마무리 단계' },
+        { cat: 'AX·효율화', svc: '공통', title: 'AI 기획 도구 (50%) & VOC 모니터링 자동메일 (80%)', owner: '김현민·이유리', prog: 65, status: '진행', due: '2026-12-31', note: 'AI 기획 도구 서론 보강 피드백 반영 중 / VOC·동종업계 자동메일 12/10 완료 목표' }
+      ],
+      okr2027: [
+        {
+          id: 'okr1', platform: '닥터빌', badge: 'bg-blue-600', weight: '10%',
+          kr: '(닥터빌) 매출 220억 (비중 3:7)',
+          strategy: '마케팅팀 효과적 지원을 통한 매출 향상 기여',
+          action: '영업 및 마케팅 지원 (광고 배너 플랫폼 고도화, 제안서·프로모션·데이터 적시 지원)',
+          output: '매출액 및 내·외부 매출 비율 (3:7)',
+          schedule: '2027년 12월',
+          base26: '26년 기준 영업/마케팅 지원 지속',
+          eval: ['100점: 매출 10% 초과달성 (비율 2:8)', '90점: 매출 10% 초과달성 (비율 달성)', '80점: 목표 달성', '70점: 매출 10% 미달 (비율 달성)', '60점: 매출 10% 미달 (비율 미달성)']
+        },
+        {
+          id: 'okr2', platform: '닥터빌', badge: 'bg-blue-600', weight: '30%',
+          kr: '(닥터빌) MAU 30,000 / DAU 20,000',
+          strategy: '신규회원 온보딩을 통한 초기 접속 유지 기간 향상 · 데이터 기반 신규 리텐션 콘텐츠 런칭으로 기존 회원 락인',
+          action: '신규 회원 코호트와 로그인 지표 분석 후 가입 초기 안내와 신규 리텐션 콘텐츠를 런칭해 지속 접속 유도. 고객 니즈 기반 주제별 연속 콘텐츠 발굴로 매일 접속할 이유 생산.',
+          output: '회원 활동 지표 (MAU 30,000 / DAU 20,000)',
+          schedule: '2027년 12월',
+          base26: '26년 기준: MAU 11,000 / DAU 9,000 (실제 12/6: 10,991 / 8,454)',
+          eval: ['100점: MAU 35,000 / DAU 25,000', '90점: MAU 32,000 / DAU 22,000', '80점: MAU 30,000 / DAU 20,000', '70점: MAU 27,000 / DAU 15,000', '60점: MAU 25,000 / DAU 13,000']
+        },
+        {
+          id: 'okr3', platform: '닥터빌', badge: 'bg-blue-600', weight: '20%',
+          kr: '(닥터빌) 회원수 70,000',
+          strategy: '신규 회원 접근성 확대를 위한 파트너스 채널 확보 · SEO / GEO / AEO(Answer Engine Optimization) 최적화',
+          action: "회원 수요 조사를 통해 맞춤형 파트너스를 확보하고, 특히 '학회 도서관'·'채용 서비스'를 상반기 런칭해 브랜드 홍보 및 신규 회원 연결 구조 구축. 화면 개편 및 AI 검색 최적화 구축.",
+          output: '서비스 기획서 및 운영 보고서 2건 / 신규 회원수',
+          schedule: '상반기 서비스 런칭 / 4분기 70,000 달성',
+          base26: '26년 기준: 회원수 65,000 (실제 12/6: 65,738명)',
+          eval: ['100점: 5월 런칭, 상반기 70,000 달성', '90점: 상반기 런칭, 3분기 70,000 달성', '80점: 상반기 런칭, 4분기 70,000 달성', '70점: 상반기 기획서, 3분기 런칭, 4분기 70,000', '60점: 상반기 기획서, 3분기 런칭, 4분기 69,000']
+        },
+        {
+          id: 'okr4', platform: '팜빌', badge: 'bg-emerald-600', weight: '15%',
+          kr: '(팜빌) 회원수 20,000 (신규회원 6,000)',
+          strategy: '통합돌봄, 전문약사, 약국 운영 AI 활용, 건기식 성분과 추천을 다루는 공부 콘텐츠 제공',
+          action: '팜빌 숏폼 콘텐츠 유튜브 채널 확대와 외부 파트너스 채널 확보로 신규 약사 접점 확대. 국가 시책·약국 경영 콘텐츠 확보 및 AI 약국 경영 비서 콘텐츠 제공.',
+          output: '전체 회원수 20,000명 / 신규회원 6,000명',
+          schedule: '2027년 12월',
+          base26: '26년 기준: 회원수 13,900 (실제 12/6: 13,907명)',
+          eval: ['100점: 10월 20,000 달성 + 유튜브 구독자 5,000', '90점: 20,000 달성 + 유튜브 구독자 3,000', '80점: 회원수 20,000 달성', '70점: 회원수 17,000 달성', '60점: 회원수 15,000 달성']
+        },
+        {
+          id: 'okr5', platform: '팜빌', badge: 'bg-emerald-600', weight: '20%',
+          kr: '(팜빌) DAU 3,000 / 월 평균 방문 15일',
+          strategy: '어디서든 바로 쓸 수 있는 편리한 팜빌 구축 · 모든 고민/질문에 명의·명약사 전문가나 약료 특화 AI가 하루 안에 답변',
+          action: '매일 접속 습관을 만드는 참여형 신규 리텐션 콘텐츠 1건 이상 런칭. 약사-약사, 약사-의사 고민해결 구조화로 약국 운영 솔루션 브랜딩. 모바일 UI/UX 강화 및 팜빌 모바일 앱 런칭.',
+          output: 'DAU 3,000 / 월 평균 접속 15일 / 모바일 앱 런칭',
+          schedule: '2027년 12월',
+          base26: '26년 기준: DAU 150 / 월 평균 접속 3.5일 (실제 12/6: DAU 167)',
+          eval: ['100점: DAU 5,000 + 2분기 내 모바일 월평균 20일', '90점: DAU 4,000 + 월평균 15일 + 2분기 내 앱 런칭', '80점: DAU 3,000 + 월평균 15일 + 앱 런칭', '70점: DAU 2,500 + 월평균 10일', '60점: DAU 2,000 + 월평균 10일']
+        },
+        {
+          id: 'okr6', platform: '공통', badge: 'bg-slate-700', weight: '5%',
+          kr: '(공통) 주니어 역량 강화 및 시니어 혁신과제 선정 실행',
+          strategy: '주니어 역량 강화 주제·목표 관리 / 시니어 업무 연관 혁신 과제 수립 및 달성 관리',
+          action: '주니어: 의사/약사 플랫폼 기획·운영 역량 강화 분기 1회 미션 및 팀 브리핑. 시니어: 현 업무 중 혁신 과제 1건 선정해 3분기 내 기획~운영 전환 완료.',
+          output: '주니어 브리핑 자료 4건(팀 8건) / 시니어 혁신과제 실행 보고서 3건',
+          schedule: '2027년 4분기 (사업부장 보고)',
+          base26: '26년 AX 솔루션 구축 경험 전 팀 확산',
+          eval: ['100점: 전체 보고 + 업무적용 4건↑ (상용화 배포 2건↑)', '90점: 전체 보고 + 업무적용 4건↑', '80점: 전체 보고(주니어 8/시니어 3) + 업무적용 3건↑', '70점: 주니어 6/시니어 2 + 업무적용 2건↑', '60점: 주니어 4/시니어 1 + 업무적용 1건↑']
+        }
+      ],
+      memberPlans: {
+        '이유리': [
+          { share: '30%', kr: '닥터빌 MAU/DAU', title: '신규 회원의 재방문과 활성 이용 개선', detail: '월간 코호트·로그인 지표 대시보드 1분기 구축, 가입 후 30일 이내 평균 10일 초과 로그인 달성' },
+          { share: '25%', kr: '닥터빌 MAU/DAU', title: '의원 회원 활성화 및 신규 가입 확대', detail: '의원 회원 30일 로그인율 33% 이상, 연간 신규 가입 8,500명 달성' },
+          { share: '20%', kr: '닥터빌 MAU/DAU', title: '드럭인포 이용과 실행형 인사이트 확대', detail: '조회 데이터 기반 신규 서비스 기획서 2건, 1건 MVP 확보 (2분기)' },
+          { share: '20%', kr: '공통 역량', title: '운영 리포트와 CS 처리 기준 정착', detail: 'CS 운영 리포트 10회 발행, 1분기 정책 수립 후 시간 내 해결율 95% 달성' }
+        ],
+        '윤성원': [
+          { share: '30%', kr: '닥터빌 MAU/DAU', title: '비학술 콘텐츠와 세미나 운영 확대', detail: '연속 시리즈 1건(수강률 70%, 만족도 85점↑), 상반기 오프라인 파일럿 1건 정규화' },
+          { share: '30%', kr: '닥터빌 MAU/DAU', title: '회원 참여형 콘텐츠와 데일리 루틴 활성화', detail: '상반기 신규 참여 콘텐츠·출석 미션 오픈, 설문 파일럿 10건, 하반기 월평균 참여자 500명' },
+          { share: '20%', kr: '닥터빌 회원 7만', title: '회원 수요 기반 제휴처·혜택 확대', detail: '분야별 신규 제휴처 1곳, 포인트 사용처 2곳 오픈, 공동 프로모션 2건' },
+          { share: '10%', kr: '공통 역량', title: '파트너 콘텐츠 발행·성과관리 체계 구축', detail: '참여 파트너 5곳, 직접 발행 콘텐츠 30건, 하반기 월평균 조회수 300회' }
+        ],
+        '김재환': [
+          { share: '20%', kr: '팜빌 DAU 3,000', title: '고민상담소 답변 체계와 우수 답변 노출 강화', detail: '활동 명약사 8명 확보, 미답변 질문 0건, 월 실질 질문 60건, 베스트 답변 상반기 노출' },
+          { share: '20%', kr: '팜빌 DAU 3,000', title: '리텐션 콘텐츠와 활동 연결 동선 구축', detail: '명의 대표 시리즈 상반기 공개, 퀴즈→다음 활동 전환율 30%, WAU/MAU 50%' },
+          { share: '20%', kr: '팜빌 DAU 3,000', title: '카카오 친구톡 CRM 운영 및 복귀 캠페인', detail: '채널 친구 2,000명 모집, 180일 미접속 휴면 회원 200명 복귀, 정기 발송 누락 0회' },
+          { share: '20%', kr: '팜빌 회원 2만', title: '유튜브 숏츠 예고편을 통한 신규 약사 유입', detail: '유튜브 구독자 500명, 유튜브 경로 신규 가입 200명, 예고편 업로드 누락 0회' }
+        ],
+        '이혜원': [
+          { share: '25%', kr: '팜빌 DAU 3,000', title: '약사 출석설문 및 참여 활성화', detail: '27년 1월 13일 오픈, 일평균 출석 300명, 약사 제안 설문 DB 300건 구축' },
+          { share: '25%', kr: '팜빌 회원 2만', title: '약사 브리프·학술 콘텐츠 정기 제공', detail: '주간 브리프 누락 0회, 메뉴 활성 사용자 4분기 50%↑, 학술 시리즈 만족도 4.5/5' },
+          { share: '20%', kr: '팜빌 DAU 3,000', title: '파트너 셀프 게시와 비학술 세미나 운영', detail: '상반기 셀프 게시 오픈(파트너 2→4명), 월 질문 20건, 세무·노무 세미나 연 2회' },
+          { share: '20%', kr: '공통 역량', title: '약사 인사이트 수집·반영 체계 운영', detail: '주간·월간 설문 기반 신규 과제 연 6건 발굴, 회원 의견 반영 서비스 수정 12건' }
+        ],
+        '김현민': [
+          { share: '30%', kr: '닥터빌 MAU/DAU', title: '닥터빌 주요 기능 앱 전환 기획 및 데모 MVP 검증', detail: '1분기 GA 분석·우선 기능 선정, 2분기 데모 제작, 3분기 검증, 4분기 개발 검토 자료 제출' },
+          { share: '25%', kr: '닥터빌 매출 220억', title: '닥터빌·팜빌 광고 운영 플랫폼 고도화', detail: '광고 등록·정산·실적 조회 개선 적용으로 양 팀 광고 업무 시간 20% 이상 절감' },
+          { share: '25%', kr: '닥터빌 MAU/DAU', title: '닥터빌·통합회원 반복 문의 대응 및 운영 개선 AX', detail: '상위 50% 문의 유형 FAQ/백엔드 자동화 적용, 반복 문의 20% 감소 또는 처리시간 30% 단축' },
+          { share: '10%', kr: '공통 역량', title: 'AX 기획을 위한 AI 활용 역량 강화', detail: 'AI 에이전트 학습·실습, 업무 적용 사례 3건 이상 기록 및 팀 AI 활용 판단 기준 수립' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. CHART INSTANCES & RENDERERS
+    // =========================================================================
+    let chartMember = null;
+    let chartActive = null;
+    let chartAchieve = null;
+    let chartJump = null;
+    let chartWeight = null;
+    let chartPointMonthly = null;
+    let chartPointChannel = null;
+    let curMemberTab = 'drville';
+    let curActiveTab = 'drville';
+    let curJumpTab = 'drville';
+    let curPointTab = 'drville';
+
+    Chart.defaults.font.family = "'Noto Sans KR', 'Inter', sans-serif";
+    Chart.defaults.color = '#475569';
+
+    function renderMemberChart(key) {
+      curMemberTab = key;
+      const d = DATA.memberTrend[key];
+      document.getElementById('member-chart-subtitle').textContent = d.subtitle;
+      const ctx = document.getElementById('chartMemberTrend').getContext('2d');
+      if (chartMember) chartMember.destroy();
+      chartMember = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: d.labels,
+          datasets: [
+            {
+              label: key === 'drville' ? '닥터빌 누적 회원수' : '팜빌 누적 회원수',
+              data: d.values,
+              borderColor: d.color,
+              backgroundColor: d.fill,
+              borderWidth: 3,
+              pointRadius: 4,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: d.color,
+              pointBorderWidth: 2.5,
+              fill: true,
+              tension: 0.25
+            },
+            {
+              label: `2026 목표 (${d.target.toLocaleString()}명)`,
+              data: d.labels.map(() => d.target),
+              borderColor: '#ef4444',
+              borderWidth: 2,
+              borderDash: [6, 6],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1100, easing: 'easeOutQuart' },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toLocaleString()}명`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: v => Number(v).toLocaleString() }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderActiveChart(key) {
+      curActiveTab = key;
+      const d = DATA.activeTrend[key];
+      document.getElementById('active-chart-subtitle').textContent = d.subtitle;
+      const ctx = document.getElementById('chartActiveTrend').getContext('2d');
+      if (chartActive) chartActive.destroy();
+      chartActive = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: DATA.activeTrend.labels,
+          datasets: [
+            {
+              label: 'MAU',
+              data: d.mau,
+              borderColor: key === 'drville' ? '#4f46e5' : '#0d9488',
+              backgroundColor: key === 'drville' ? 'rgba(79, 70, 229, 0.1)' : 'rgba(13, 148, 136, 0.1)',
+              borderWidth: 3,
+              pointRadius: 4,
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: 'DAU',
+              data: d.dau,
+              borderColor: key === 'drville' ? '#0ea5e9' : '#f59e0b',
+              backgroundColor: 'transparent',
+              borderWidth: 2.5,
+              borderDash: [4, 3],
+              pointRadius: 4,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1000, easing: 'easeOutQuart' },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toLocaleString()}명`
+              }
+            }
+          },
+          scales: {
+            y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => Number(v).toLocaleString() } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderAchievementChart() {
+      const ctx = document.getElementById('chartAchievement').getContext('2d');
+      if (chartAchieve) chartAchieve.destroy();
+      chartAchieve = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['닥터빌 회원', '팜빌 회원', '닥터빌 DAU', '닥터빌 MAU', '팜빌 MAU'],
+          datasets: [{
+            label: '목표 달성률 (%)',
+            data: [109.6, 69.5, 42.3, 36.6, 12.7],
+            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#f97316', '#f43f5e'],
+            borderRadius: 8,
+            barThickness: 26
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1200, easing: 'easeOutCubic' },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => `달성률: ${c.parsed.x}%` } }
+          },
+          scales: {
+            x: { max: 120, grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%' } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderJumpChart(key) {
+      curJumpTab = key;
+      const d = DATA.jump27[key];
+      const ctx = document.getElementById('chartJump27').getContext('2d');
+      if (chartJump) chartJump.destroy();
+      chartJump = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: d.labels,
+          datasets: [
+            {
+              label: '2026년 실적',
+              data: d.actual26,
+              backgroundColor: '#94a3b8',
+              borderRadius: 8
+            },
+            {
+              label: '2027년 목표',
+              data: d.target27,
+              backgroundColor: key === 'drville' ? '#2563eb' : '#059669',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1100, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: c => {
+                  if (key === 'pharmville' && c.dataIndex === 2) {
+                    return `${c.dataset.label}: ${(c.parsed.y / 100).toFixed(1)}일`;
+                  }
+                  return `${c.dataset.label}: ${Number(c.parsed.y).toLocaleString()}명`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => Number(v).toLocaleString() } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderWeightChart() {
+      const ctx = document.getElementById('chartWeight27').getContext('2d');
+      if (chartWeight) chartWeight.destroy();
+      chartWeight = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: [
+            '닥터빌 MAU/DAU (30%)',
+            '닥터빌 회원 7만 (20%)',
+            '팜빌 DAU/방문일수 (20%)',
+            '팜빌 회원 2만 (15%)',
+            '닥터빌 매출 지원 (10%)',
+            '공통 역량·혁신 (5%)'
+          ],
+          datasets: [{
+            data: [30, 20, 20, 15, 10, 5],
+            backgroundColor: ['#1d4ed8', '#3b82f6', '#059669', '#34d399', '#6366f1', '#64748b'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          animation: { duration: 1200, animateRotate: true, animateScale: true },
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: c => `${c.label}` } }
+          }
+        }
+      });
+    }
+
+    function renderPointCharts(key) {
+      curPointTab = key;
+      const d = DATA.points2026[key];
+      document.getElementById('point-monthly-subtitle').textContent = d.monthlySubtitle;
+      document.getElementById('point-channel-subtitle').textContent = d.channelSubtitle;
+
+      const ctxM = document.getElementById('chartPointMonthly').getContext('2d');
+      if (chartPointMonthly) chartPointMonthly.destroy();
+      chartPointMonthly = new Chart(ctxM, {
+        type: 'bar',
+        data: {
+          labels: DATA.points2026.labels,
+          datasets: [
+            {
+              label: `지급(적립) (${d.unit})`,
+              data: d.grant,
+              backgroundColor: key === 'drville' ? 'rgba(37, 99, 235, 0.82)' : 'rgba(5, 150, 105, 0.82)',
+              borderRadius: 6
+            },
+            {
+              label: `사용 (${d.unit})`,
+              data: d.use,
+              backgroundColor: key === 'drville' ? 'rgba(99, 102, 241, 0.45)' : 'rgba(245, 158, 11, 0.65)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1100, easing: 'easeOutQuart' },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: c => `${c.dataset.label}: ${Number(c.parsed.y).toLocaleString()}${d.unit}`
+              }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => Number(v).toLocaleString() } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const ctxC = document.getElementById('chartPointChannel').getContext('2d');
+      if (chartPointChannel) chartPointChannel.destroy();
+      chartPointChannel = new Chart(ctxC, {
+        type: 'doughnut',
+        data: {
+          labels: d.channels,
+          datasets: [{
+            data: d.channelValues,
+            backgroundColor: d.channelColors,
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '56%',
+          animation: { duration: 1150, animateRotate: true, animateScale: true },
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: c => `${c.label}: ${Number(c.parsed).toLocaleString()}${d.unit}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE LIST RENDERERS (Completed, WIP, OKRs, Member Plans)
+    // =========================================================================
+    let rmFilter = 'all';
+
+    function renderRoadmapBoard() {
+      const container = document.getElementById('roadmap-board-grid');
+      container.innerHTML = DATA.roadmapMilestones.map(col => {
+        const items = col.items.filter(it => rmFilter === 'all' || it.svc === rmFilter);
+        const bodyHtml = items.length ? items.map(it => {
+          const svcCls = it.svc === '닥터빌' ? 'bg-blue-50 text-blue-700 border-blue-200'
+            : it.svc === '팜빌' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-violet-50 text-violet-700 border-violet-200';
+          const tagCls = it.tag === '핵심달성' ? 'bg-emerald-600 text-white'
+            : it.tag === '완료' || it.tag === '결산' ? 'bg-slate-800 text-white'
+            : it.tag === '진행' ? 'bg-amber-100 text-amber-800'
+            : 'bg-indigo-100 text-indigo-800';
+          return `
+            <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 hover:bg-white hover:shadow-sm transition">
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${svcCls}">${it.svc}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tagCls}">${it.tag}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 leading-snug">${it.title}</div>
+              <div class="text-[11px] text-slate-500 mt-1 leading-snug">${it.desc}</div>
+            </div>
+          `;
+        }).join('') : `<div class="text-xs text-slate-400 text-center py-6">해당 기간에 선택된 플랫폼 항목이 없습니다.</div>`;
+
+        return `
+          <div class="card-hover rounded-2xl bg-white border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">${col.period}</div>
+                <div class="text-[11px] text-slate-500 font-medium">${col.phase}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white ${col.badge} shrink-0">${col.statusText}</span>
+            </div>
+            <div class="p-3.5 space-y-2.5 flex-1">${bodyHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let doneCatFilter = 'all';
+    let doneSearchQuery = '';
+
+    function renderCompletedTasks() {
+      const q = doneSearchQuery.trim().toLowerCase();
+      const filtered = DATA.completedTasks.filter(item => {
+        const matchCat = doneCatFilter === 'all' || item.cat === doneCatFilter;
+        const matchQ = !q || item.title.toLowerCase().includes(q) || item.owner.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.svc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('done-count-badge').textContent = `${filtered.length}건`;
+      const container = document.getElementById('done-list');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">검색 조건에 맞는 완료 과제가 없습니다.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(item => {
+        const catColor = item.cat === 'AX·자동화' ? 'bg-violet-50 text-violet-700 border-violet-200'
+          : item.cat === '플랫폼·서비스' ? 'bg-blue-50 text-blue-700 border-blue-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return `
+          <div class="card-hover rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${catColor}">${item.cat}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">${item.svc}</span>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">✓ ${item.date}</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900 leading-snug">${item.title}</h4>
+              <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>담당: <strong class="text-slate-700">${item.owner}</strong></span>
+              <span class="font-bold text-emerald-600">100% 완료</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let wipSvcFilter = 'all';
+
+    function renderWipTasks() {
+      const filtered = DATA.wipTasks.filter(item => {
+        if (wipSvcFilter === 'all') return true;
+        if (wipSvcFilter === '공통') return item.svc === '공통' || item.svc === '베터빌';
+        return item.svc === wipSvcFilter;
+      });
+      document.getElementById('wip-count-badge').textContent = `${filtered.length}건`;
+      const tbody = document.getElementById('wip-tbody');
+      tbody.innerHTML = filtered.map(item => {
+        const svcBadge = item.svc === '닥터빌' ? 'bg-blue-50 text-blue-700'
+          : item.svc === '팜빌' ? 'bg-emerald-50 text-emerald-700'
+          : 'bg-slate-100 text-slate-700';
+        const barColor = item.status === '보류' ? 'bg-slate-400'
+          : item.prog >= 80 ? 'bg-blue-600'
+          : item.prog >= 50 ? 'bg-amber-500'
+          : 'bg-rose-500';
+        const statusTag = item.status === '보류'
+          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">보류</span>'
+          : '';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3 align-top whitespace-nowrap">
+              <div class="text-[11px] text-slate-400 font-medium">${item.cat}</div>
+              <span class="inline-block mt-0.5 px-2 py-0.5 rounded text-[11px] font-bold ${svcBadge}">${item.svc}</span>
+            </td>
+            <td class="py-3 px-3 align-top font-semibold text-slate-900 min-w-[180px]">${item.title}${statusTag}</td>
+            <td class="py-3 px-3 align-top text-xs font-medium text-slate-600 whitespace-nowrap">${item.owner}</td>
+            <td class="py-3 px-3 align-top">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>${item.prog}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-700" style="width:${item.prog}%"></div>
+              </div>
+            </td>
+            <td class="py-3 px-3 align-top text-xs text-slate-500 whitespace-nowrap">${item.due}</td>
+            <td class="py-3 px-3 align-top text-xs text-slate-600 leading-relaxed min-w-[220px]">${item.note}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderOkrCards() {
+      const container = document.getElementById('okr-cards-container');
+      container.innerHTML = DATA.okr2027.map((o, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-white text-xs font-bold ${o.badge}">${o.platform}</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">비중 ${o.weight}</span>
+                <span class="text-xs text-slate-500">목표 일정: ${o.schedule}</span>
+              </div>
+              <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${o.kr}</h4>
+              <p class="text-xs text-slate-500">${o.base26}</p>
+            </div>
+            <button type="button" data-acc-target="acc-${o.id}" class="acc-toggle inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 border border-slate-200 transition self-start lg:self-center shrink-0">
+              <span>평가기준 보기 (100~60점)</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+            </button>
+          </div>
+          <div class="px-5 pb-5 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <div class="font-bold text-slate-800 mb-1">팀 전략 (Team Strategy)</div>
+              <p class="text-slate-600 leading-relaxed">${o.strategy}</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <div class="font-bold text-slate-800 mb-1">액션플랜 (Action Plan)</div>
+              <p class="text-slate-600 leading-relaxed">${o.action}</p>
+            </div>
+            <div class="rounded-xl bg-blue-50/50 p-3.5 border border-blue-100">
+              <div class="font-bold text-blue-800 mb-1">핵심 산출물 · 지표 (Outputs)</div>
+              <p class="text-slate-700 leading-relaxed">${o.output}</p>
+            </div>
+          </div>
+          <div id="acc-${o.id}" class="acc-body bg-slate-50/80 border-t border-slate-100">
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+              ${o.eval.map((e, i) => `
+                <div class="rounded-lg bg-white border border-slate-200/80 p-2.5">
+                  <div class="font-extrabold ${i === 0 ? 'text-blue-700' : i === 2 ? 'text-emerald-700' : 'text-slate-700'} mb-0.5">${100 - i*10}점 기준</div>
+                  <div class="text-slate-600 leading-snug">${e.replace(/^\d+점:\s*/, '')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.acc-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-acc-target'));
+          const icon = btn.querySelector('svg');
+          const isOpen = target.classList.toggle('open');
+          if (icon) icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+      });
+    }
+
+    function renderMemberPlanTabs(activeName) {
+      const names = Object.keys(DATA.memberPlans);
+      const tabBox = document.getElementById('member-plan-tabs');
+      tabBox.innerHTML = names.map(name => `
+        <button type="button" data-mplan="${name}" class="mplan-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${name === activeName ? 'bg-violet-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${name}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.mplan-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderMemberPlanTabs(btn.getAttribute('data-mplan')));
+      });
+
+      const items = DATA.memberPlans[activeName];
+      const contentBox = document.getElementById('member-plan-content');
+      contentBox.innerHTML = items.map(it => `
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded bg-violet-50 text-violet-700 text-[11px] font-bold">${it.kr}</span>
+              <span class="text-xs font-extrabold text-slate-700">개인 비중 ${it.share}</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900">${it.title}</h4>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">${it.detail}</p>
+          </div>
+        </div>
+      `).join('') + `
+        <div class="md:col-span-2 rounded-xl bg-slate-100/70 px-4 py-2.5 text-xs text-slate-600 flex items-center justify-between">
+          <span>* 공통 매출 목표(닥터빌 매출 220억, 비중 3:7) 개인 비중 10% 포함 전체 비중 합계 100%</span>
+          <span class="font-bold text-slate-800">${activeName}님 2027 실행 로드맵</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. ANIMATIONS (Count-Up, Progress Bars, Scroll Reveal, Replay)
+    // =========================================================================
+    function animateCountUp() {
+      document.querySelectorAll('.count-up').forEach(el => {
+        const target = Number(el.getAttribute('data-target') || 0);
+        const duration = 1100;
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString();
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function animateBars() {
+      document.querySelectorAll('.anim-bar').forEach(bar => {
+        bar.style.width = '0%';
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            bar.style.width = bar.getAttribute('data-width') || '0%';
+          }, 80);
+        });
+      });
+    }
+
+    function setupScrollReveal() {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            obs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    }
+
+    function setupScrollSpy() {
+      const sections = ['sec-roadmap-board', 'sec-summary', 'sec-review26', 'sec-goals27', 'sec-plan27'].map(id => document.getElementById(id));
+      const links = document.querySelectorAll('.nav-link');
+      window.addEventListener('scroll', () => {
+        let current = 'sec-summary';
+        sections.forEach(sec => {
+          if (sec && window.scrollY >= sec.offsetTop - 130) current = sec.id;
+        });
+        links.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+        });
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // 5. INITIALIZATION & EVENT BINDING
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Render roadmap board, lists & OKRs
+      renderRoadmapBoard();
+      renderCompletedTasks();
+      renderWipTasks();
+      renderOkrCards();
+      renderMemberPlanTabs('이유리');
+      if (window.lucide) lucide.createIcons();
+
+      // Render all 5 charts with smooth entry animations
+      renderMemberChart('drville');
+      renderActiveChart('drville');
+      renderAchievementChart();
+      renderJumpChart('drville');
+      renderWeightChart();
+      renderPointCharts('drville');
+
+      // Run hero count-up & progress bar animations
+      animateCountUp();
+      animateBars();
+      setupScrollReveal();
+      // Filmstrip manages active scene state
+
+      // Toggle buttons: Member Trend
+      document.querySelectorAll('.member-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-member-tab');
+          document.querySelectorAll('.member-tab-btn').forEach(b => {
+            const on = b === btn;
+            b.className = `member-tab-btn px-3 py-1.5 rounded-lg transition ${on ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          renderMemberChart(tab);
+        });
+      });
+
+      // Toggle buttons: Active 8w Trend
+      document.querySelectorAll('.active-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-active-tab');
+          document.querySelectorAll('.active-tab-btn').forEach(b => {
+            const on = b === btn;
+            b.className = `active-tab-btn px-3 py-1.5 rounded-lg transition ${on ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          renderActiveChart(tab);
+        });
+      });
+
+      // Toggle buttons: Jump 2027
+      document.querySelectorAll('.jump-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-jump-tab');
+          document.querySelectorAll('.jump-tab-btn').forEach(b => {
+            const on = b === btn;
+            b.className = `jump-tab-btn px-3 py-1.5 rounded-lg transition ${on ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          renderJumpChart(tab);
+        });
+      });
+
+      // Roadmap board platform filters
+      document.querySelectorAll('.rm-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rmFilter = btn.getAttribute('data-rm-filter');
+          document.querySelectorAll('.rm-filter-btn').forEach(b => {
+            const on = b === btn;
+            b.className = `rm-filter-btn px-3 py-1.5 rounded-full font-semibold transition ${on ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+          });
+          renderRoadmapBoard();
+        });
+      });
+
+      // Completed tasks filters
+      document.querySelectorAll('.done-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          doneCatFilter = btn.getAttribute('data-done-cat');
+          document.querySelectorAll('.done-cat-btn').forEach(b => {
+            const on = b === btn;
+            b.className = `done-cat-btn px-3 py-1 rounded-full font-semibold transition ${on ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+          });
+          renderCompletedTasks();
+        });
+      });
+
+      document.getElementById('done-search').addEventListener('input', (e) => {
+        doneSearchQuery = e.target.value;
+        renderCompletedTasks();
+      });
+
+      // WIP tasks filters
+      document.querySelectorAll('.wip-svc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wipSvcFilter = btn.getAttribute('data-wip-svc');
+          document.querySelectorAll('.wip-svc-btn').forEach(b => {
+            const on = b === btn;
+            b.className = `wip-svc-btn px-3 py-1 rounded-full font-semibold transition ${on ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+          });
+          renderWipTasks();
+        });
+      });
+
+      // Replay all graph & KPI animations
+      document.getElementById('btn-replay').addEventListener('click', () => {
+        animateCountUp();
+        animateBars();
+        renderMemberChart(curMemberTab);
+        renderActiveChart(curActiveTab);
+        renderAchievementChart();
+        renderJumpChart(curJumpTab);
+        renderWeightChart();
+        renderPointCharts(curPointTab);
+      });
+
+      // Toggle buttons: Points 2026
+      document.querySelectorAll('.point-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-point-tab');
+          document.querySelectorAll('.point-tab-btn').forEach(b => {
+            const on = b === btn;
+            b.className = `point-tab-btn px-3 py-1.5 rounded-lg transition ${on ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          renderPointCharts(tab);
+        });
+      });
+
+      // =====================================================================
+      // 6. STORYBOARD NAVIGATION & INLINE EDITING ENGINE
+      // =====================================================================
+      const STORAGE_KEY = 'content_ops_2026_storyboard_edits_v2';
+      const TOTAL_SCENES = 8;
+      let currentScene = 1;
+      let isStoryboardMode = true;
+      let isEditMode = false;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const toast = document.getElementById('sb-toast');
+        document.getElementById('sb-toast-msg').textContent = msg;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      const DYNAMIC_CONTAINER_IDS = ['roadmap-board-grid', 'done-list', 'wip-tbody', 'okr-cards-container', 'member-plan-content', 'member-plan-tabs'];
+
+      function tagEditableElements() {
+        const selectors = 'h1, h2, h3, h4, p, li';
+        document.querySelectorAll('.sb-scene').forEach(scene => {
+          const sNum = scene.getAttribute('data-scene');
+          let localIdx = 0;
+          scene.querySelectorAll(selectors).forEach(el => {
+            if (el.closest('canvas') || el.closest('button') || el.hasAttribute('data-note-id')) return;
+            // Skip dynamically re-rendered containers so auto IDs NEVER shift across exports!
+            if (DYNAMIC_CONTAINER_IDS.some(cid => el.closest('#' + cid))) return;
+            if (!el.hasAttribute('data-editable')) {
+              el.setAttribute('data-editable', 'true');
+              el.setAttribute('data-edit-id', `s${sNum}-ed-${localIdx}`);
+            }
+            localIdx++;
+          });
+        });
+      }
+
+      function applyEditMode(on) {
+        isEditMode = on;
+        document.body.classList.toggle('edit-mode', on);
+        document.getElementById('edit-mode-banner').classList.toggle('hidden', !on);
+        const btn = document.getElementById('btn-edit-mode');
+        const lbl = document.getElementById('edit-mode-label');
+        if (on) {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold transition shadow-sm';
+          lbl.textContent = '편집 완료';
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold transition';
+          lbl.textContent = '편집 모드';
+        }
+        document.querySelectorAll('[data-editable="true"]').forEach(el => {
+          el.setAttribute('contenteditable', on ? 'true' : 'false');
+          el.setAttribute('spellcheck', 'false');
+        });
+      }
+
+      function saveEditsToStorage(silent) {
+        const payload = { edits: {}, notes: {} };
+        document.querySelectorAll('[data-edit-id]').forEach(el => {
+          payload.edits[el.getAttribute('data-edit-id')] = el.innerHTML;
+        });
+        document.querySelectorAll('[data-note-id]').forEach(el => {
+          payload.notes[el.getAttribute('data-note-id')] = el.innerHTML;
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          if (!silent) showToast('수정 내용과 발표 메모가 저장되었습니다.');
+        } catch (e) {
+          if (!silent) showToast('브라우저 저장소 제한으로 [HTML 내보내기]를 이용해 주세요.');
+        }
+      }
+
+      function applyPayload(payload) {
+        if (!payload) return;
+        if (payload.edits) {
+          Object.entries(payload.edits).forEach(([id, htmlVal]) => {
+            const el = document.querySelector(`[data-edit-id="${id}"]`);
+            if (el) el.innerHTML = htmlVal;
+          });
+        }
+        if (payload.notes) {
+          Object.entries(payload.notes).forEach(([id, htmlVal]) => {
+            const el = document.querySelector(`[data-note-id="${id}"]`);
+            if (el) el.innerHTML = htmlVal;
+          });
+        }
+      }
+
+      function loadEditsFromStorage() {
+        // 1. Load embedded edits first (when opened from an exported HTML file)
+        const embeddedEl = document.getElementById('embedded-storyboard-edits');
+        if (embeddedEl && embeddedEl.textContent.trim()) {
+          try { applyPayload(JSON.parse(embeddedEl.textContent)); } catch (e) {}
+        }
+        // 2. Overlay any newer localStorage edits on top
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) applyPayload(JSON.parse(raw));
+        } catch (e) {}
+      }
+
+      function goToScene(num) {
+        const n = Math.max(1, Math.min(TOTAL_SCENES, Number(num)));
+        currentScene = n;
+
+        document.querySelectorAll('.sb-scene').forEach(sc => {
+          const idx = Number(sc.getAttribute('data-scene'));
+          sc.classList.toggle('sb-active', idx === n);
+          if (idx === n) {
+            sc.querySelectorAll('.reveal').forEach(r => r.classList.add('visible'));
+          }
+        });
+
+        document.querySelectorAll('.filmstrip-btn').forEach(btn => {
+          const active = Number(btn.getAttribute('data-goto-scene')) === n;
+          btn.classList.toggle('active', active);
+          if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+
+        const pad = String(n).padStart(2, '0');
+        document.getElementById('bottom-scene-indicator').textContent = `SCENE ${pad} / 0${TOTAL_SCENES}`;
+        document.getElementById('btn-prev-scene').disabled = n === 1;
+        document.getElementById('btn-bottom-prev').disabled = n === 1;
+        document.getElementById('btn-next-scene').disabled = n === TOTAL_SCENES;
+        document.getElementById('btn-bottom-next').disabled = n === TOTAL_SCENES;
+
+        if (!isStoryboardMode) {
+          const el = document.getElementById('scene-' + n);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        setTimeout(() => {
+          if (n === 1) animateCountUp();
+          if (n === 3) { animateBars(); renderMemberChart(curMemberTab); renderActiveChart(curActiveTab); renderAchievementChart(); }
+          if (n === 5) renderPointCharts(curPointTab);
+          if (n === 7) { renderJumpChart(curJumpTab); renderWeightChart(); }
+        }, 60);
+      }
+
+      const anchorToScene = {
+        '#sec-roadmap-board': 2,
+        '#sec-summary': 3,
+        '#sec-points26': 5,
+        '#sec-goals27': 7,
+        '#sec-plan27': 8
+      };
+      document.querySelectorAll('a[href^="#sec-"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+          const targetScene = anchorToScene[a.getAttribute('href')];
+          if (targetScene && isStoryboardMode) {
+            e.preventDefault();
+            goToScene(targetScene);
+          }
+        });
+      });
+
+      document.querySelectorAll('.filmstrip-btn').forEach(btn => {
+        btn.addEventListener('click', () => goToScene(btn.getAttribute('data-goto-scene')));
+      });
+      document.getElementById('btn-prev-scene').addEventListener('click', () => goToScene(currentScene - 1));
+      document.getElementById('btn-bottom-prev').addEventListener('click', () => goToScene(currentScene - 1));
+      document.getElementById('btn-next-scene').addEventListener('click', () => goToScene(currentScene + 1));
+      document.getElementById('btn-bottom-next').addEventListener('click', () => goToScene(currentScene + 1));
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+        if (!isStoryboardMode) return;
+        if (e.key === 'ArrowRight') goToScene(currentScene + 1);
+        if (e.key === 'ArrowLeft') goToScene(currentScene - 1);
+      });
+
+      document.getElementById('btn-view-mode').addEventListener('click', () => {
+        isStoryboardMode = !isStoryboardMode;
+        document.body.classList.toggle('storyboard-mode', isStoryboardMode);
+        document.getElementById('sb-bottom-nav').classList.toggle('hidden', !isStoryboardMode);
+        document.getElementById('view-mode-label').textContent = isStoryboardMode ? '전체 스크롤 보기' : '스토리보드 보기';
+        if (!isStoryboardMode) {
+          document.querySelectorAll('.reveal').forEach(r => r.classList.add('visible'));
+          setTimeout(() => {
+            animateBars();
+            renderMemberChart(curMemberTab);
+            renderActiveChart(curActiveTab);
+            renderAchievementChart();
+            renderPointCharts(curPointTab);
+            renderJumpChart(curJumpTab);
+            renderWeightChart();
+          }, 80);
+          showToast('전체 스크롤 뷰로 전환되었습니다.');
+        } else {
+          goToScene(currentScene);
+          showToast('스토리보드 씬 뷰로 전환되었습니다.');
+        }
+      });
+
+      document.getElementById('btn-edit-mode').addEventListener('click', () => {
+        applyEditMode(!isEditMode);
+        if (!isEditMode) saveEditsToStorage(true);
+        showToast(isEditMode ? '편집 모드가 켜졌습니다. 텍스트를 클릭해 수정하세요.' : '편집 모드가 종료되고 변경사항이 저장되었습니다.');
+      });
+
+      document.getElementById('btn-save-edits').addEventListener('click', () => saveEditsToStorage(false));
+
+      document.getElementById('btn-reset-edits').addEventListener('click', () => {
+        document.getElementById('reset-confirm-bar').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        document.getElementById('reset-confirm-bar').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        document.getElementById('reset-confirm-bar').classList.add('hidden');
+        window.location.reload();
+      });
+
+      document.getElementById('btn-export-html').addEventListener('click', () => {
+        const wasEdit = isEditMode;
+        if (wasEdit) applyEditMode(false);
+        saveEditsToStorage(true);
+
+        // Collect clean edits payload to embed inside exported HTML
+        const payload = { edits: {}, notes: {} };
+        document.querySelectorAll('[data-edit-id]').forEach(el => {
+          payload.edits[el.getAttribute('data-edit-id')] = el.innerHTML;
+        });
+        document.querySelectorAll('[data-note-id]').forEach(el => {
+          payload.notes[el.getAttribute('data-note-id')] = el.innerHTML;
+        });
+
+        // Build a clean clone of the document without runtime Tailwind styles, Chart inline canvas sizing, or toast/banners
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('head style').forEach(st => {
+          if (st.id !== 'app-custom-style') st.remove();
+        });
+        clone.querySelectorAll('canvas').forEach(cv => {
+          cv.removeAttribute('style');
+          cv.removeAttribute('width');
+          cv.removeAttribute('height');
+        });
+        DYNAMIC_CONTAINER_IDS.forEach(cid => {
+          const el = clone.querySelector('#' + cid);
+          if (el) el.innerHTML = '';
+        });
+        clone.querySelectorAll('.sb-scene').forEach(sc => {
+          sc.classList.remove('sb-active');
+          sc.querySelectorAll('.reveal').forEach(r => r.classList.add('visible'));
+        });
+        const firstSc = clone.querySelector('#scene-1');
+        if (firstSc) firstSc.classList.add('sb-active');
+        const cBody = clone.querySelector('body');
+        if (cBody) {
+          cBody.classList.remove('edit-mode');
+          cBody.classList.add('storyboard-mode');
+        }
+        const cToast = clone.querySelector('#sb-toast');
+        if (cToast) cToast.classList.remove('show');
+        const cReset = clone.querySelector('#reset-confirm-bar');
+        if (cReset) cReset.classList.add('hidden');
+        const cEditBanner = clone.querySelector('#edit-mode-banner');
+        if (cEditBanner) cEditBanner.classList.add('hidden');
+
+        // Embed edits JSON cleanly into <head>
+        let emb = clone.querySelector('#embedded-storyboard-edits');
+        if (!emb) {
+          emb = document.createElement('script');
+          emb.id = 'embedded-storyboard-edits';
+          emb.type = 'application/json';
+          clone.querySelector('head').appendChild(emb);
+        }
+        emb.textContent = JSON.stringify(payload);
+
+        const docHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'content_ops_2026_storyboard_edited.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        if (wasEdit) applyEditMode(true);
+        showToast('수정 내용이 깔끔하게 반영된 HTML 파일이 다운로드되었습니다.');
+      });
+
+      tagEditableElements();
+      loadEditsFromStorage();
+      goToScene(1);
+
+      // Print button
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+    });
+  </script>
+</body>
+</html>
